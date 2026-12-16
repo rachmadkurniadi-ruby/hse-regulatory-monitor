@@ -6,7 +6,7 @@
 [![Google Apps Script](https://img.shields.io/badge/Webhook-Google%20Apps%20Script-4285F4?logo=google&logoColor=white)](https://script.google.com/)
 [![ISO Compliance](https://img.shields.io/badge/Standard-ISO%2045001%20%7C%20ISO%2014001-009688)](#keterkaitan-audit-iso-45001--iso-14001)
 
-Sistem pemantauan regulasi **K3, Konstruksi, Pertambangan, Lingkungan Hidup, Keselamatan Proses Industri, dan Kawasan Middle East (GCC)** berbasis Python yang berjalan otomatis (*serverless*) menggunakan **GitHub Actions** dan **Google Apps Script**. Sistem ini menarik pembaruan peraturan dan rilis keselamatan dari sumber nasional maupun internasional, memverifikasi status keberlakuan peraturan, mengklasifikasikan sektor industri secara otomatis, mengirimkan peringatan *real-time* ke **Telegram**, memperbarui **HSE Legal Register** (`LEGAL_REGISTER.md` & `data/legal_register.csv`) untuk kebutuhan audit **ISO 45001:2018** dan **ISO 14001:2015**, serta menyediakan bot pencarian interaktif dua arah di Telegram.
+Sistem manajemen pemantauan regulasi dan evaluasi kepatuhan hukum **K3, Konstruksi, Pertambangan, Lingkungan Hidup, Keselamatan Proses Industri, dan Kawasan Middle East (GCC)** berbasis Python yang berjalan otomatis (*serverless*) menggunakan **GitHub Actions** dan **Google Apps Script**. Sistem ini menggabungkan *baseline* peraturan fundamental nasional dengan pemantauan pembaruan regulasi harian lintas sektor, memverifikasi status keberlakuan, mengirimkan peringatan *real-time* ke **Telegram**, memperbarui **HSE Legal Register** siap audit (`LEGAL_REGISTER.md` & `data/legal_register.csv`) sesuai **ISO 45001:2018** dan **ISO 14001:2015**, serta menyediakan bot pencarian interaktif dua arah di Telegram.
 
 ---
 
@@ -19,7 +19,8 @@ Sistem pemantauan regulasi **K3, Konstruksi, Pertambangan, Lingkungan Hidup, Kes
                                      │
                                      ▼
 ┌──────────────────────────────────────────────────────────────────────────┐
-│                     Multi-Sector Scraper (scraper.py)                    │
+│               Baseline Merger & Multi-Sector Scraper (scraper.py)        │
+│  • Baseline   : data/baseline_indonesia_hse.json (12 Regulasi Inti K3L)  │
 │  • Indonesia  : JDIH Kemnaker RI, JDIH ESDM, JDIH PUPR                   │
 │  • Middle East: Abu Dhabi Public Health Centre (ADPHC) & Dubai Mun.      │
 │  • Global HSE : OSHA US, HSE UK Construction, US MSHA, US EPA, US CSB    │
@@ -27,10 +28,10 @@ Sistem pemantauan regulasi **K3, Konstruksi, Pertambangan, Lingkungan Hidup, Kes
                                      │
                                      ▼
 ┌──────────────────────────────────────────────────────────────────────────┐
-│        Deduplikasi SHA-256, Verifikasi Status & Sector Classifier        │
+│     Deduplikasi SHA-256, Verifikasi Status & ISO Audit Schema Mapping    │
 │  • Cek riwayat terhadap data/regulasi_log.json                           │
 │  • Verifikasi status hukum (Berlaku / Dicabut / Diubah)                  │
-│  • Klasifikasi otomatis ke 8 taksonomi sektor industri & kawasan         │
+│  • Pemetaan otomatis PIC Departemen, Pasal Berlaku & Jadwal Tinjauan     │
 │  • Filter noise: item dicabut/expired/administratif disembunyikan dari   │
 │    tabel aktif & tidak memicu notifikasi Telegram                        │
 └───────────────────┬──────────────────────────────────┬───────────────────┘
@@ -38,8 +39,8 @@ Sistem pemantauan regulasi **K3, Konstruksi, Pertambangan, Lingkungan Hidup, Kes
                     ▼                                  ▼
 ┌───────────────────────────────────┐  ┌───────────────────────────────────┐
 │        Telegram Bot Alert         │  │   Auto-Generated Legal Register   │
-│  Notifikasi instan dengan tag     │  │  • LEGAL_REGISTER.md (Tabel Aktif)│
-│  sektor, status & tautan dokumen  │  │  • data/legal_register.csv        │
+│  Notifikasi instan dengan tag     │  │  • LEGAL_REGISTER.md (Tabel Audit)│
+│  sektor, PIC & jadwal tinjauan    │  │  • data/legal_register.csv        │
 └───────────────────────────────────┘  └─────────────────┬─────────────────┘
                                                          │
                                                          ▼
