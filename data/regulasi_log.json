@@ -1,64 +1,50 @@
 [
   {
     "id": "452aa58736ebf6d1",
+    "detected_at": "2026-12-16",
     "source": "OSHA US",
+    "category": "K3 Internasional",
     "title": "Fuyao Glass America agrees to pay $400K, provide enhanced safety measures to protect workers after federal investigation",
     "url": "https://www.osha.gov/news/newsreleases/chicago/20261202"
   },
   {
     "id": "889081175b91c3cc",
+    "detected_at": "2026-12-16",
     "source": "OSHA US",
+    "category": "K3 Internasional",
     "title": "US Department of Labor cites powder coating company for willful toxic substance exposures, repeat violations, proposes more than $1.6M in penalties",
     "url": "https://www.osha.gov/news/newsreleases/osha-national-news-release/20261116"
   },
   {
     "id": "f334b18faf8c83ce",
+    "detected_at": "2026-12-16",
     "source": "OSHA US",
+    "category": "K3 Internasional",
     "title": "US Labor Department cites New Jersey pastry maker, staffing agency for endangering workers after 2 injuries in 3 months; proposes $351K in fines",
     "url": "https://www.osha.gov/news/newsreleases/boston/20261116"
   },
   {
     "id": "a8420861a30b0fae",
+    "detected_at": "2026-12-16",
     "source": "OSHA US",
+    "category": "K3 Internasional",
     "title": "US Department of Labor cites Illinois utility construction company for repeated exposure to trenching hazards",
     "url": "https://www.osha.gov/news/newsreleases/chicago/20261021"
   },
   {
     "id": "a69fce8ade4cbb1b",
+    "detected_at": "2026-12-16",
     "source": "OSHA US",
+    "category": "K3 Internasional",
     "title": "US Labor Department finds 6 New York, New Jersey construction employers exposed workers to safety hazards, assesses combined $648K in penalties",
     "url": "https://www.osha.gov/news/newsreleases/new-york-city/20261013"
-  },
-  {
-    "id": "6fc9f68bd6a3c99f",
-    "detected_at": "2026-12-16",
-    "source": "JDIH Kemnaker",
-    "category": "K3 & Ketenagakerjaan (ID)",
-    "title": "Peraturan Terjemahan",
-    "url": "https://jdih.kemnaker.go.id/peraturan?terjemahan=tersedia"
-  },
-  {
-    "id": "3e317fe460488580",
-    "detected_at": "2026-12-16",
-    "source": "JDIH Kemnaker",
-    "category": "K3 & Ketenagakerjaan (ID)",
-    "title": "Rancangan Permenaker",
-    "url": "https://jdih.kemnaker.go.id/rancangan"
-  },
-  {
-    "id": "140c77f2b046cadc",
-    "detected_at": "2026-12-16",
-    "source": "JDIH Kemnaker",
-    "category": "K3 & Ketenagakerjaan (ID)",
-    "title": "Sejarah JDIH Kemnaker",
-    "url": "https://jdih.kemnaker.go.id/statis/detail/1/sejarah"
   },
   {
     "id": "ac8e9a08d5037e2f",
     "detected_at": "2026-12-16",
     "source": "JDIH Kemnaker",
     "category": "K3 & Ketenagakerjaan (ID)",
-    "title": "10 Desember 2026Keputusan Menteri Ketenagakerjaan Nomor 482 Tahun 2026Pedoman Pemberian Penghargaan Pengelolaan Barang Milik Negara di Kementerian Ketenagakerjaan",
+    "title": "10 Desember 2026 - Keputusan Menteri Ketenagakerjaan Nomor 482 Tahun 2026 - Pedoman Pemberian Penghargaan Pengelolaan Barang Milik Negara di Kementerian Ketenagakerjaan",
     "url": "https://jdih.kemnaker.go.id/peraturan/detail/3133/keputusan-menteri-ketenagakerjaan-nomor-482-tahun-2026"
   },
   {
@@ -66,7 +52,7 @@
     "detected_at": "2026-12-16",
     "source": "JDIH Kemnaker",
     "category": "K3 & Ketenagakerjaan (ID)",
-    "title": "10 Desember 2026Surat Edaran Menteri Ketenagakerjaan Nomor 11 Tahun 2026Pelaksanaan Kerja Dari Lokasi Lain ( Work From Anywhere) Bagi Pekerja/ Buruh di Perusahaan Pada Masa Libur Natal Tahun 2026 dan Tahun Baru 2027",
+    "title": "10 Desember 2026 - Surat Edaran Menteri Ketenagakerjaan Nomor 11 Tahun 2026 - Pelaksanaan Kerja Dari Lokasi Lain (Work From Anywhere) Bagi Pekerja/ Buruh di Perusahaan Pada Masa Libur Natal Tahun 2026 dan Tahun Baru 2027",
     "url": "https://jdih.kemnaker.go.id/peraturan/detail/3135/surat-edaran-menteri-ketenagakerjaan-nomor-11-tahun-2026"
   }
 ]
