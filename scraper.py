@@ -29,7 +29,6 @@ REGULATION_PATTERN = re.compile(
     r"(nomor|no\.?)\s*\d+.*tahun\s*\d{4}", re.IGNORECASE
 )
 
-# Taksonomi Kata Kunci Lintas Sektor & Kawasan
 TOPIC_KEYWORDS = {
     "Middle East & GCC HSE": [
         "qatar",
@@ -209,12 +208,46 @@ TOPIC_KEYWORDS = {
 }
 
 
-def classify_regulation(title, source):
+def check_kemnaker_legal_status(detail_url):
+  """Mengecek halaman detail JDIH Kemnaker untuk mendeteksi status Berlaku / Dicabut."""
+  try:
+    res = requests.get(detail_url, headers=HEADERS, timeout=15, verify=False)
+    res.raise_for_status()
+    page_text = BeautifulSoup(res.text, "html.parser").get_text(" ", strip=True).lower()
+
+    if any(
+        kw in page_text
+        for kw in ["status : dicabut", "status: dicabut", "tidak berlaku", "telah dicabut"]
+    ):
+      return "Dicabut / Tidak Berlaku", False
+    if any(kw in page_text for kw in ["status : diubah", "status: diubah", "telah diubah"]):
+      return "Aktif (Dengan Perubahan)", True
+    return "Aktif / Berlaku", True
+  except Exception:
+    # Jika halaman detail gagal dimuat sementara, anggap aktif agar tidak hilang
+    return "Aktif / Berlaku", True
+
+
+def classify_regulation(title, source, detail_url=""):
   title_lower = title.lower()
 
+  # 1. Cek jika judul sudah mengindikasikan pencabutan atau masa berlaku habis
+  if any(kw in title_lower for kw in ["pencabutan", "dicabut", "tidak berlaku", "revoked", "repealed"]):
+    return "Regulasi Dicabut / Expired", "Dicabut / Tidak Berlaku", False
+
+  # 2. Khusus JDIH Kemnaker, verifikasi status langsung ke halaman detail peraturan
+  legal_status = "Aktif / Berlaku"
+  is_active = True
+  if source == "JDIH Kemnaker" and "/peraturan/detail/" in detail_url:
+    legal_status, is_active = check_kemnaker_legal_status(detail_url)
+    if not is_active:
+      return "Regulasi Dicabut / Expired", legal_status, False
+
+  # 3. Klasifikasi sektor industri
   for topic, keywords in TOPIC_KEYWORDS.items():
     if any(kw in title_lower for kw in keywords):
-      return topic, True
+      status_label = f"Relevan ({legal_status})"
+      return topic, status_label, True
 
   default_source_map = {
       "Middle East HSE (ADPHC/Dubai)": "Middle East & GCC HSE",
@@ -227,9 +260,9 @@ def classify_regulation(title, source):
       "US CSB": "Migas, Energi & Kelistrikan",
   }
   if source in default_source_map:
-    return default_source_map[source], True
+    return default_source_map[source], f"Relevan ({legal_status})", True
 
-  return "Administratif / Umum", False
+  return "Administratif / Umum", "Tidak Relevan (Administratif)", False
 
 
 def load_logged_items():
@@ -238,17 +271,15 @@ def load_logged_items():
   with open(LOG_FILE, "r", encoding="utf-8") as f:
     items = json.load(f)
 
+  # Migrasi otomatis data lama agar mengikuti skema status baru
   for item in items:
-    if "topic_tag" not in item:
-      topic, is_relevant = classify_regulation(
-          item.get("title", ""), item.get("source", "")
+    status = item.get("compliance_status", "")
+    if status in ("", "Pending Review", None) or "topic_tag" not in item:
+      topic, new_status, _ = classify_regulation(
+          item.get("title", ""), item.get("source", ""), item.get("url", "")
       )
       item["topic_tag"] = topic
-      if not is_relevant and item.get("compliance_status") in (
-          None,
-          "Pending Review",
-      ):
-        item["compliance_status"] = "Tidak Relevan (Administratif)"
+      item["compliance_status"] = new_status
   return items
 
 
@@ -259,8 +290,14 @@ def save_logged_items(items):
 
 
 def export_legal_registers(items):
+  """Hanya menampilkan peraturan yang berstatus AKTIF & RELEVAN ke tabel CSV dan Markdown."""
+  active_items = [
+      item
+      for item in items
+      if item.get("compliance_status", "").startswith("Relevan")
+  ]
   sorted_items = sorted(
-      items, key=lambda x: x.get("detected_at", ""), reverse=True
+      active_items, key=lambda x: x.get("detected_at", ""), reverse=True
   )
 
   # 1. Ekspor ke CSV
@@ -284,22 +321,23 @@ def export_legal_registers(items):
           item.get("topic_tag", "-"),
           item.get("title", "-"),
           item.get("url", "-"),
-          item.get("compliance_status", "Pending Review"),
+          item.get("compliance_status", "Relevan (Aktif / Berlaku)"),
       ])
 
   # 2. Ekspor ke Markdown (LEGAL_REGISTER.md)
   lines = [
-      "# Daftar Identifikasi Peraturan K3, Konstruksi, Pertambangan,"
-      " Lingkungan & Middle East (HSE Legal Register)",
+      "# Daftar Identifikasi Peraturan Aktif K3, Konstruksi, Pertambangan,"
+      " Lingkungan & Middle East",
       "",
       (
           f"*Terakhir diperbarui otomatis: **{get_today_date()} (UTC)** | Total"
-          f" catatan: **{len(sorted_items)}** dokumen*"
+          f" regulasi aktif & relevan: **{len(sorted_items)}** dokumen"
+          f" (dokumen dicabut/expired/administratif disembunyikan otomatis)*"
       ),
       "",
       (
           "| No | Tanggal | Sumber | Sektor / Kawasan | Judul Regulasi / Rilis"
-          " | Status Audit |"
+          " | Status Kepatuhan |"
       ),
       "| :--- | :--- | :--- | :--- | :--- | :--- |",
   ]
@@ -307,7 +345,7 @@ def export_legal_registers(items):
     clean_title = item.get("title", "-").replace("|", "-")
     url = item.get("url", "#")
     topic = item.get("topic_tag", "-")
-    status = item.get("compliance_status", "Pending Review")
+    status = item.get("compliance_status", "Relevan (Aktif / Berlaku)")
     lines.append(
         f"| {idx} | {item.get('detected_at', '-')} | {item.get('source', '-')} |"
         f" {topic} | [{clean_title}]({url}) | {status} |"
@@ -315,7 +353,10 @@ def export_legal_registers(items):
 
   with open(MD_FILE, "w", encoding="utf-8") as f:
     f.write("\n".join(lines) + "\n")
-  print(f"[Export] Berhasil memperbarui {CSV_FILE} dan {MD_FILE}.")
+  print(
+      f"[Export] Berhasil memperbarui {CSV_FILE} dan {MD_FILE}"
+      f" ({len(sorted_items)} item aktif ditampilkan)."
+  )
 
 
 def generate_id(text):
@@ -342,11 +383,9 @@ def send_telegram_alert(message):
 
 
 def fetch_construction_safety():
-  """Mengambil pembaruan regulasi & keselamatan konstruksi (HSE UK & JDIH PUPR)."""
   results = []
   seen_urls = set()
 
-  # 1. HSE UK Construction News & Guidance
   uk_url = "https://press.hse.gov.uk/category/construction/"
   try:
     res = requests.get(uk_url, headers=HEADERS, timeout=20)
@@ -360,7 +399,9 @@ def fetch_construction_safety():
         continue
 
       seen_urls.add(href)
-      topic, is_relevant = classify_regulation(title, "HSE UK Construction")
+      topic, status, is_relevant = classify_regulation(
+          title, "HSE UK Construction", href
+      )
       results.append({
           "id": generate_id(href),
           "detected_at": get_today_date(),
@@ -369,7 +410,7 @@ def fetch_construction_safety():
           "is_relevant": is_relevant,
           "title": title,
           "url": href,
-          "compliance_status": "Pending Review",
+          "compliance_status": status,
       })
       if len(results) >= 5:
         break
@@ -377,7 +418,6 @@ def fetch_construction_safety():
   except Exception as e:
     print(f"[HSE UK Construction] Gagal mengambil data: {e}")
 
-  # 2. JDIH Kementerian PUPR (dengan timeout singkat untuk antisipasi geo-blocking)
   pupr_base = "https://jdih.pu.go.id"
   pupr_count = 0
   try:
@@ -398,7 +438,9 @@ def fetch_construction_safety():
         continue
 
       seen_urls.add(full_url)
-      topic, is_relevant = classify_regulation(title, "JDIH PUPR")
+      topic, status, is_relevant = classify_regulation(
+          title, "JDIH PUPR", full_url
+      )
       results.append({
           "id": generate_id(full_url),
           "detected_at": get_today_date(),
@@ -407,14 +449,14 @@ def fetch_construction_safety():
           "is_relevant": is_relevant,
           "title": title,
           "url": full_url,
-          "compliance_status": "Pending Review",
+          "compliance_status": status,
       })
       pupr_count += 1
       if pupr_count >= 5:
         break
     print(f"[JDIH PUPR] Berhasil menarik {pupr_count} item valid.")
   except Exception as e:
-    print(f"[JDIH PUPR] Gagal mengambil data (kemungkinan geo-block/timeout): {e}")
+    print(f"[JDIH PUPR] Gagal mengambil data: {e}")
 
   return results
 
@@ -467,8 +509,8 @@ def fetch_middle_east_hse():
           continue
 
         seen_urls.add(full_url)
-        topic, is_relevant = classify_regulation(
-            title, "Middle East HSE (ADPHC/Dubai)"
+        topic, status, is_relevant = classify_regulation(
+            title, "Middle East HSE (ADPHC/Dubai)", full_url
         )
         results.append({
             "id": generate_id(full_url),
@@ -478,7 +520,7 @@ def fetch_middle_east_hse():
             "is_relevant": is_relevant,
             "title": title,
             "url": full_url,
-            "compliance_status": "Pending Review",
+            "compliance_status": status,
         })
         if len(results) >= 5:
           break
@@ -508,7 +550,9 @@ def fetch_osha_news():
         full_url = (
             f"https://www.osha.gov{href}" if href.startswith("/") else href
         )
-        topic, is_relevant = classify_regulation(title, "OSHA US")
+        topic, status, is_relevant = classify_regulation(
+            title, "OSHA US", full_url
+        )
         results.append({
             "id": generate_id(full_url),
             "detected_at": get_today_date(),
@@ -517,11 +561,7 @@ def fetch_osha_news():
             "is_relevant": is_relevant,
             "title": title,
             "url": full_url,
-            "compliance_status": (
-                "Pending Review"
-                if is_relevant
-                else "Tidak Relevan (Administratif)"
-            ),
+            "compliance_status": status,
         })
     print(f"[OSHA] Berhasil menarik {len(results)} item.")
   except Exception as e:
@@ -551,7 +591,9 @@ def fetch_msha_mining():
         continue
 
       seen_urls.add(full_url)
-      topic, is_relevant = classify_regulation(title, "US MSHA")
+      topic, status, is_relevant = classify_regulation(
+          title, "US MSHA", full_url
+      )
       results.append({
           "id": generate_id(full_url),
           "detected_at": get_today_date(),
@@ -560,7 +602,7 @@ def fetch_msha_mining():
           "is_relevant": is_relevant,
           "title": title,
           "url": full_url,
-          "compliance_status": "Pending Review",
+          "compliance_status": status,
       })
       if len(results) >= 5:
         break
@@ -595,7 +637,9 @@ def fetch_jdih_kemnaker():
         continue
 
       seen_urls.add(full_url)
-      topic, is_relevant = classify_regulation(title, "JDIH Kemnaker")
+      topic, status, is_relevant = classify_regulation(
+          title, "JDIH Kemnaker", full_url
+      )
       results.append({
           "id": generate_id(full_url),
           "detected_at": get_today_date(),
@@ -604,11 +648,7 @@ def fetch_jdih_kemnaker():
           "is_relevant": is_relevant,
           "title": title,
           "url": full_url,
-          "compliance_status": (
-              "Pending Review"
-              if is_relevant
-              else "Tidak Relevan (Administratif)"
-          ),
+          "compliance_status": status,
       })
       if len(results) >= 5:
         break
@@ -640,7 +680,9 @@ def fetch_jdih_esdm():
         continue
 
       seen_urls.add(full_url)
-      topic, is_relevant = classify_regulation(title, "JDIH ESDM")
+      topic, status, is_relevant = classify_regulation(
+          title, "JDIH ESDM", full_url
+      )
       results.append({
           "id": generate_id(full_url),
           "detected_at": get_today_date(),
@@ -649,7 +691,7 @@ def fetch_jdih_esdm():
           "is_relevant": is_relevant,
           "title": title,
           "url": full_url,
-          "compliance_status": "Pending Review",
+          "compliance_status": status,
       })
       if len(results) >= 5:
         break
@@ -679,7 +721,9 @@ def fetch_epa_environment():
         continue
 
       seen_urls.add(full_url)
-      topic, is_relevant = classify_regulation(title, "US EPA")
+      topic, status, is_relevant = classify_regulation(
+          title, "US EPA", full_url
+      )
       results.append({
           "id": generate_id(full_url),
           "detected_at": get_today_date(),
@@ -688,7 +732,7 @@ def fetch_epa_environment():
           "is_relevant": is_relevant,
           "title": title,
           "url": full_url,
-          "compliance_status": "Pending Review",
+          "compliance_status": status,
       })
       if len(results) >= 5:
         break
@@ -723,7 +767,9 @@ def fetch_csb_energy_safety():
         continue
 
       seen_urls.add(full_url)
-      topic, is_relevant = classify_regulation(title, "US CSB")
+      topic, status, is_relevant = classify_regulation(
+          title, "US CSB", full_url
+      )
       results.append({
           "id": generate_id(full_url),
           "detected_at": get_today_date(),
@@ -732,7 +778,7 @@ def fetch_csb_energy_safety():
           "is_relevant": is_relevant,
           "title": title,
           "url": full_url,
-          "compliance_status": "Pending Review",
+          "compliance_status": status,
       })
       if len(results) >= 5:
         break
@@ -767,6 +813,7 @@ def main():
           "📋 <b>Pembaruan Regulasi HSE Baru</b>\n"
           f"<b>Sektor:</b> #{item['topic_tag'].replace(' ', '_')}\n"
           f"<b>Sumber:</b> {item['source']}\n"
+          f"<b>Status:</b> {item['compliance_status']}\n"
           f"<b>Judul:</b> {item['title']}\n"
           f"<b>Tanggal Deteksi:</b> {item['detected_at']}\n"
           f"<b>Tautan:</b> {item['url']}"
@@ -775,8 +822,8 @@ def main():
       print(f"Terkirim ke Telegram: [{item['topic_tag']}] {item['title']}")
     else:
       print(
-          f"Dicatat (Skip Alert - Administratif): [{item['source']}]"
-          f" {item['title']}"
+          f"Disembunyikan & Dicatat ({item['compliance_status']}):"
+          f" [{item['source']}] {item['title']}"
       )
 
   save_logged_items(logged_items)
