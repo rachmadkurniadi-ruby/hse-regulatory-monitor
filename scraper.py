@@ -29,7 +29,6 @@ REGULATION_PATTERN = re.compile(
     r"(nomor|no\.?)\s*\d+.*tahun\s*\d{4}", re.IGNORECASE
 )
 
-# Kamus kata kunci untuk Smart Tagging & Filter Notifikasi Telegram
 TOPIC_KEYWORDS = {
     "Lingkungan & Air Limbah": [
         "lingkungan",
@@ -45,9 +44,15 @@ TOPIC_KEYWORDS = {
         "konservasi",
         "wastewater",
         "effluent",
+        "water",
+        "clean water",
         "hazardous waste",
         "environmental",
         "emission",
+        "air quality",
+        "chemical",
+        "pfas",
+        "epa",
     ],
     "Energi, Migas & Pertambangan": [
         "esdm",
@@ -62,9 +67,15 @@ TOPIC_KEYWORDS = {
         "alat berat",
         "mining",
         "oil and gas",
+        "refinery",
+        "petrochemical",
+        "pipeline",
         "energy",
         "trenching",
         "excavation",
+        "explosion",
+        "fire",
+        "csb",
     ],
     "K3 & Keselamatan Kerja": [
         "keselamatan",
@@ -109,19 +120,20 @@ TOPIC_KEYWORDS = {
 
 
 def classify_regulation(title, source):
-  """Menentukan tag topik teknis dan apakah item layak dikirim ke Telegram."""
   title_lower = title.lower()
 
-  # Cek kecocokan kata kunci berdasarkan prioritas teknis
   for topic, keywords in TOPIC_KEYWORDS.items():
     if any(kw in title_lower for kw in keywords):
       return topic, True
 
-  # Jika sumber dari OSHA namun tidak kena kata kunci spesifik, tetap relevan K3
-  if source == "OSHA US":
-    return "K3 & Keselamatan Kerja", True
+  if source in ("OSHA US", "US EPA", "US CSB"):
+    default_map = {
+        "OSHA US": "K3 & Keselamatan Kerja",
+        "US EPA": "Lingkungan & Air Limbah",
+        "US CSB": "Energi, Migas & Pertambangan",
+    }
+    return default_map[source], True
 
-  # Sisanya dikategorikan sebagai Administratif / Umum (tidak dikirim alert Telegram)
   return "Administratif / Umum", False
 
 
@@ -131,7 +143,6 @@ def load_logged_items():
   with open(LOG_FILE, "r", encoding="utf-8") as f:
     items = json.load(f)
 
-  # Lengkapi item lama yang belum memiliki field topic_tag
   for item in items:
     if "topic_tag" not in item:
       topic, is_relevant = classify_regulation(
@@ -153,7 +164,6 @@ def save_logged_items(items):
 
 
 def export_legal_registers(items):
-  """Menghasilkan file CSV dan tabel Markdown dengan kolom Topik Teknis."""
   sorted_items = sorted(
       items, key=lambda x: x.get("detected_at", ""), reverse=True
   )
@@ -320,52 +330,32 @@ def fetch_jdih_kemnaker():
   return results
 
 
-def fetch_jdihn_nasional():
-  """Mengambil regulasi terbaru dari portal JDIHN Nasional (fokus Lingkungan & ESDM)."""
-  base_url = "https://jdihn.go.id"
+def fetch_epa_environment():
+  """Mengambil rilis regulasi & penegakan lingkungan (air limbah, emisi, B3) dari US EPA."""
+  url = "https://www.epa.gov/newsreleases/search"
   results = []
   try:
-    res = requests.get(base_url, headers=HEADERS, timeout=25, verify=False)
+    res = requests.get(url, headers=HEADERS, timeout=20)
     res.raise_for_status()
     soup = BeautifulSoup(res.text, "html.parser")
 
     seen_urls = set()
-    for a_tag in soup.find_all("a", href=True):
-      href = a_tag["href"].strip()
-      parts = [t.strip() for t in a_tag.stripped_strings if t.strip()]
-      title = " - ".join(parts)
-
-      if not REGULATION_PATTERN.search(title):
+    for a_tag in soup.select("h3 a, .usa-collection__heading a"):
+      title = re.sub(r"\s+", " ", a_tag.get_text(" ", strip=True))
+      href = a_tag.get("href", "").strip()
+      if not href or len(title) < 20:
         continue
 
-      # Saring hanya regulasi terkait Lingkungan Hidup, Kehutanan, atau ESDM
-      title_lower = title.lower()
-      is_target_ministry = any(
-          kw in title_lower
-          for kw in [
-              "lingkungan hidup",
-              "kehutanan",
-              "energi dan sumber daya mineral",
-              "esdm",
-              "air limbah",
-              "baku mutu",
-              "pertambangan",
-              "migas",
-          ]
-      )
-      if not is_target_ministry:
-        continue
-
-      full_url = f"{base_url}{href}" if href.startswith("/") else href
-      if not full_url.startswith("http") or full_url in seen_urls:
+      full_url = f"https://www.epa.gov{href}" if href.startswith("/") else href
+      if full_url in seen_urls:
         continue
 
       seen_urls.add(full_url)
-      topic, is_relevant = classify_regulation(title, "JDIHN Nasional")
+      topic, is_relevant = classify_regulation(title, "US EPA")
       results.append({
           "id": generate_id(full_url),
           "detected_at": get_today_date(),
-          "source": "JDIHN Nasional",
+          "source": "US EPA",
           "topic_tag": topic,
           "is_relevant": is_relevant,
           "title": title,
@@ -374,9 +364,54 @@ def fetch_jdihn_nasional():
       })
       if len(results) >= 5:
         break
-    print(f"[JDIHN Nasional] Berhasil menarik {len(results)} item relevan.")
+    print(f"[US EPA] Berhasil menarik {len(results)} item.")
   except Exception as e:
-    print(f"[JDIHN Nasional] Gagal mengambil data: {e}")
+    print(f"[US EPA] Gagal mengambil data: {e}")
+  return results
+
+
+def fetch_csb_energy_safety():
+  """Mengambil buletin investigasi keselamatan proses industri & energi dari US CSB."""
+  url = "https://www.csb.gov/news/"
+  results = []
+  try:
+    res = requests.get(url, headers=HEADERS, timeout=20)
+    res.raise_for_status()
+    soup = BeautifulSoup(res.text, "html.parser")
+
+    seen_urls = set()
+    for a_tag in soup.find_all("a", href=True):
+      href = a_tag["href"].strip()
+      title = re.sub(r"\s+", " ", a_tag.get_text(" ", strip=True))
+      if len(title) < 25 or "read more" in title.lower():
+        continue
+      if not any(
+          seg in href.lower()
+          for seg in ["/news/", "/investigations/", "csb.gov"]
+      ):
+        continue
+
+      full_url = f"https://www.csb.gov{href}" if href.startswith("/") else href
+      if full_url in seen_urls or full_url.rstrip("/") == url.rstrip("/"):
+        continue
+
+      seen_urls.add(full_url)
+      topic, is_relevant = classify_regulation(title, "US CSB")
+      results.append({
+          "id": generate_id(full_url),
+          "detected_at": get_today_date(),
+          "source": "US CSB",
+          "topic_tag": topic,
+          "is_relevant": is_relevant,
+          "title": title,
+          "url": full_url,
+          "compliance_status": "Pending Review",
+      })
+      if len(results) >= 5:
+        break
+    print(f"[US CSB] Berhasil menarik {len(results)} item.")
+  except Exception as e:
+    print(f"[US CSB] Gagal mengambil data: {e}")
   return results
 
 
@@ -387,12 +422,12 @@ def main():
   fetched_items = []
   fetched_items.extend(fetch_osha_news())
   fetched_items.extend(fetch_jdih_kemnaker())
-  fetched_items.extend(fetch_jdihn_nasional())
+  fetched_items.extend(fetch_epa_environment())
+  fetched_items.extend(fetch_csb_energy_safety())
 
   new_items = [item for item in fetched_items if item["id"] not in logged_ids]
 
   for item in new_items:
-    # Simpan metadata bersih ke log (hapus key internal is_relevant sebelum disimpan)
     is_relevant = item.pop("is_relevant", True)
     logged_items.append(item)
 
