@@ -28,5 +28,45 @@
     "source": "OSHA US",
     "title": "US Labor Department finds 6 New York, New Jersey construction employers exposed workers to safety hazards, assesses combined $648K in penalties",
     "url": "https://www.osha.gov/news/newsreleases/new-york-city/20261013"
+  },
+  {
+    "id": "6fc9f68bd6a3c99f",
+    "detected_at": "2026-12-16",
+    "source": "JDIH Kemnaker",
+    "category": "K3 & Ketenagakerjaan (ID)",
+    "title": "Peraturan Terjemahan",
+    "url": "https://jdih.kemnaker.go.id/peraturan?terjemahan=tersedia"
+  },
+  {
+    "id": "3e317fe460488580",
+    "detected_at": "2026-12-16",
+    "source": "JDIH Kemnaker",
+    "category": "K3 & Ketenagakerjaan (ID)",
+    "title": "Rancangan Permenaker",
+    "url": "https://jdih.kemnaker.go.id/rancangan"
+  },
+  {
+    "id": "140c77f2b046cadc",
+    "detected_at": "2026-12-16",
+    "source": "JDIH Kemnaker",
+    "category": "K3 & Ketenagakerjaan (ID)",
+    "title": "Sejarah JDIH Kemnaker",
+    "url": "https://jdih.kemnaker.go.id/statis/detail/1/sejarah"
+  },
+  {
+    "id": "ac8e9a08d5037e2f",
+    "detected_at": "2026-12-16",
+    "source": "JDIH Kemnaker",
+    "category": "K3 & Ketenagakerjaan (ID)",
+    "title": "10 Desember 2026Keputusan Menteri Ketenagakerjaan Nomor 482 Tahun 2026Pedoman Pemberian Penghargaan Pengelolaan Barang Milik Negara di Kementerian Ketenagakerjaan",
+    "url": "https://jdih.kemnaker.go.id/peraturan/detail/3133/keputusan-menteri-ketenagakerjaan-nomor-482-tahun-2026"
+  },
+  {
+    "id": "e6e52d03ecf0c9cb",
+    "detected_at": "2026-12-16",
+    "source": "JDIH Kemnaker",
+    "category": "K3 & Ketenagakerjaan (ID)",
+    "title": "10 Desember 2026Surat Edaran Menteri Ketenagakerjaan Nomor 11 Tahun 2026Pelaksanaan Kerja Dari Lokasi Lain ( Work From Anywhere) Bagi Pekerja/ Buruh di Perusahaan Pada Masa Libur Natal Tahun 2026 dan Tahun Baru 2027",
+    "url": "https://jdih.kemnaker.go.id/peraturan/detail/3135/surat-edaran-menteri-ketenagakerjaan-nomor-11-tahun-2026"
   }
 ]
