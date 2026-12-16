@@ -1,3 +1,4 @@
+import csv
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -7,10 +8,12 @@ from bs4 import BeautifulSoup
 import requests
 import urllib3
 
-# Nonaktifkan peringatan SSL untuk portal pemerintahan Indonesia
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 LOG_FILE = "data/regulasi_log.json"
+CSV_FILE = "data/legal_register.csv"
+MD_FILE = "LEGAL_REGISTER.md"
+
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
 
@@ -21,6 +24,10 @@ HEADERS = {
     ),
     "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
 }
+
+REGULATION_PATTERN = re.compile(
+    r"(nomor|no\.?)\s*\d+.*tahun\s*\d{4}", re.IGNORECASE
+)
 
 
 def load_logged_items():
@@ -34,6 +41,66 @@ def save_logged_items(items):
   os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
   with open(LOG_FILE, "w", encoding="utf-8") as f:
     json.dump(items, f, indent=2, ensure_ascii=False)
+
+
+def export_legal_registers(items):
+  """Menghasilkan file CSV dan tabel Markdown untuk kebutuhan audit ISO 45001 / ISO 14001."""
+  # Urutkan dari yang terbaru terdeteksi
+  sorted_items = sorted(
+      items, key=lambda x: x.get("detected_at", ""), reverse=True
+  )
+
+  # 1. Ekspor ke CSV (kompatibel dengan Excel menggunakan utf-8-sig)
+  os.makedirs(os.path.dirname(CSV_FILE), exist_ok=True)
+  with open(CSV_FILE, "w", newline="", encoding="utf-8-sig") as f:
+    writer = csv.writer(f)
+    writer.writerow([
+        "No",
+        "Tanggal Terdeteksi",
+        "Sumber",
+        "Kategori",
+        "Judul Regulasi / Berita",
+        "Tautan Dokumen",
+        "Status Evaluasi Kepatuhan",
+    ])
+    for idx, item in enumerate(sorted_items, start=1):
+      writer.writerow([
+          idx,
+          item.get("detected_at", "-"),
+          item.get("source", "-"),
+          item.get("category", "-"),
+          item.get("title", "-"),
+          item.get("url", "-"),
+          item.get("compliance_status", "Perlu Tinjauan (Pending Review)"),
+      ])
+
+  # 2. Ekspor ke Markdown (LEGAL_REGISTER.md)
+  lines = [
+      "# Daftar Identifikasi Peraturan K3 & Lingkungan (HSE Legal Register)",
+      "",
+      (
+          f"*Terakhir diperbarui otomatis: **{get_today_date()} (UTC)** | Total"
+          f" catatan: **{len(sorted_items)}** dokumen*"
+      ),
+      "",
+      (
+          "| No | Tanggal | Sumber | Kategori | Judul Regulasi / Rilis | Status"
+          " Audit |"
+      ),
+      "| :--- | :--- | :--- | :--- | :--- | :--- |",
+  ]
+  for idx, item in enumerate(sorted_items, start=1):
+    clean_title = item.get("title", "-").replace("|", "-")
+    url = item.get("url", "#")
+    status = item.get("compliance_status", "Pending Review")
+    lines.append(
+        f"| {idx} | {item.get('detected_at', '-')} | {item.get('source', '-')} |"
+        f" {item.get('category', '-')} | [{clean_title}]({url}) | {status} |"
+    )
+
+  with open(MD_FILE, "w", encoding="utf-8") as f:
+    f.write("\n".join(lines) + "\n")
+  print(f"[Export] Berhasil memperbarui {CSV_FILE} dan {MD_FILE}.")
 
 
 def generate_id(text):
@@ -60,7 +127,6 @@ def send_telegram_alert(message):
 
 
 def fetch_osha_news():
-  """Mengambil pembaruan terbaru dari OSHA US."""
   url = "https://www.osha.gov/news/newsreleases"
   results = []
   try:
@@ -71,7 +137,7 @@ def fetch_osha_news():
     for item in soup.select(".views-row")[:5]:
       link_tag = item.find("a")
       if link_tag:
-        title = link_tag.get_text(strip=True)
+        title = re.sub(r"\s+", " ", link_tag.get_text(" ", strip=True))
         href = link_tag.get("href", "")
         full_url = (
             f"https://www.osha.gov{href}" if href.startswith("/") else href
@@ -83,6 +149,7 @@ def fetch_osha_news():
             "category": "K3 Internasional",
             "title": title,
             "url": full_url,
+            "compliance_status": "Pending Review",
         })
     print(f"[OSHA] Berhasil menarik {len(results)} item.")
   except Exception as e:
@@ -91,7 +158,6 @@ def fetch_osha_news():
 
 
 def fetch_jdih_kemnaker():
-  """Mengambil daftar peraturan terbaru dari JDIH Kemnaker RI."""
   base_url = "https://jdih.kemnaker.go.id"
   results = []
   try:
@@ -100,106 +166,38 @@ def fetch_jdih_kemnaker():
     soup = BeautifulSoup(res.text, "html.parser")
 
     seen_urls = set()
-    # Cari tautan yang mengarah ke detail peraturan atau mengandung kata kunci regulasi
     for a_tag in soup.find_all("a", href=True):
-      title = re.sub(r"\s+", " ", a_tag.get_text(strip=True))
       href = a_tag["href"].strip()
-
-      if len(title) < 20:
+      # Kunci hanya pada path detail peraturan resmi Kemnaker
+      if "/peraturan/detail/" not in href:
         continue
 
-      is_reg_keyword = any(
-          kw in title.lower()
-          for kw in [
-              "peraturan",
-              "keputusan",
-              "permendagri",
-              "permenaker",
-              "kepmenaker",
-              "undang-undang",
-              "pp nomor",
-              "surat edaran",
-          ]
-      )
-      is_detail_link = any(
-          path in href.lower()
-          for path in ["/peraturan/", "/detail", "/dokumen", "katalog"]
-      )
+      # Pisahkan elemen teks anak (tanggal, nomor, judul) dengan " - "
+      parts = [t.strip() for t in a_tag.stripped_strings if t.strip()]
+      title = " - ".join(parts)
 
-      if is_reg_keyword or is_detail_link:
-        full_url = f"{base_url}{href}" if href.startswith("/") else href
-        if not full_url.startswith("http") or full_url in seen_urls:
-          continue
-        seen_urls.add(full_url)
-        results.append({
-            "id": generate_id(full_url),
-            "detected_at": get_today_date(),
-            "source": "JDIH Kemnaker",
-            "category": "K3 & Ketenagakerjaan (ID)",
-            "title": title,
-            "url": full_url,
-        })
-        if len(results) >= 5:
-          break
-    print(f"[JDIH Kemnaker] Berhasil menarik {len(results)} item.")
+      if not REGULATION_PATTERN.search(title):
+        continue
+
+      full_url = f"{base_url}{href}" if href.startswith("/") else href
+      if full_url in seen_urls:
+        continue
+
+      seen_urls.add(full_url)
+      results.append({
+          "id": generate_id(full_url),
+          "detected_at": get_today_date(),
+          "source": "JDIH Kemnaker",
+          "category": "K3 & Ketenagakerjaan (ID)",
+          "title": title,
+          "url": full_url,
+          "compliance_status": "Pending Review",
+      })
+      if len(results) >= 5:
+        break
+    print(f"[JDIH Kemnaker] Berhasil menarik {len(results)} item valid.")
   except Exception as e:
     print(f"[JDIH Kemnaker] Gagal mengambil data: {e}")
-  return results
-
-
-def fetch_jdih_klhk():
-  """Mengambil daftar peraturan terbaru dari JDIH KLHK RI."""
-  base_url = "https://jdih.menlhk.go.id"
-  results = []
-  try:
-    res = requests.get(base_url, headers=HEADERS, timeout=25, verify=False)
-    res.raise_for_status()
-    soup = BeautifulSoup(res.text, "html.parser")
-
-    seen_urls = set()
-    for a_tag in soup.find_all("a", href=True):
-      title = re.sub(r"\s+", " ", a_tag.get_text(strip=True))
-      href = a_tag["href"].strip()
-
-      if len(title) < 20:
-        continue
-
-      is_reg_keyword = any(
-          kw in title.lower()
-          for kw in [
-              "peraturan",
-              "keputusan",
-              "permenlhk",
-              "kepmenlhk",
-              "undang-undang",
-              "pp nomor",
-              "instruksi",
-              "surat edaran",
-          ]
-      )
-      is_detail_link = any(
-          path in href.lower()
-          for path in ["/peraturan", "/detail", "/dokumen", "/produk-hukum"]
-      )
-
-      if is_reg_keyword or is_detail_link:
-        full_url = f"{base_url}{href}" if href.startswith("/") else href
-        if not full_url.startswith("http") or full_url in seen_urls:
-          continue
-        seen_urls.add(full_url)
-        results.append({
-            "id": generate_id(full_url),
-            "detected_at": get_today_date(),
-            "source": "JDIH KLHK",
-            "category": "Lingkungan Hidup (ID)",
-            "title": title,
-            "url": full_url,
-        })
-        if len(results) >= 5:
-          break
-    print(f"[JDIH KLHK] Berhasil menarik {len(results)} item.")
-  except Exception as e:
-    print(f"[JDIH KLHK] Gagal mengambil data: {e}")
   return results
 
 
@@ -207,21 +205,15 @@ def main():
   logged_items = load_logged_items()
   logged_ids = {item["id"] for item in logged_items}
 
-  # Kumpulkan dari semua sumber
   fetched_items = []
   fetched_items.extend(fetch_osha_news())
   fetched_items.extend(fetch_jdih_kemnaker())
-  fetched_items.extend(fetch_jdih_klhk())
 
   new_items = [item for item in fetched_items if item["id"] not in logged_ids]
 
-  if not new_items:
-    print("Tidak ada pembaruan regulasi baru dari semua sumber.")
-    return
-
   for item in new_items:
     msg = (
-        f"📋 <b>Pembaruan Regulasi HSE Baru</b>\n"
+        "📋 <b>Pembaruan Regulasi HSE Baru</b>\n"
         f"<b>Sumber:</b> {item['source']} ({item['category']})\n"
         f"<b>Judul:</b> {item['title']}\n"
         f"<b>Tanggal Deteksi:</b> {item['detected_at']}\n"
@@ -231,7 +223,13 @@ def main():
     logged_items.append(item)
     print(f"Terkirim: [{item['source']}] {item['title']}")
 
-  save_logged_items(logged_items)
+  if new_items:
+    save_logged_items(logged_items)
+  else:
+    print("Tidak ada pembaruan regulasi baru.")
+
+  # Selalu sinkronkan file CSV dan Markdown dari log terbaru
+  export_legal_registers(logged_items)
 
 
 if __name__ == "__main__":
