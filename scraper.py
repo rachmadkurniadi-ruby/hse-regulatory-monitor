@@ -29,12 +29,121 @@ REGULATION_PATTERN = re.compile(
     r"(nomor|no\.?)\s*\d+.*tahun\s*\d{4}", re.IGNORECASE
 )
 
+# Kamus kata kunci untuk Smart Tagging & Filter Notifikasi Telegram
+TOPIC_KEYWORDS = {
+    "Lingkungan & Air Limbah": [
+        "lingkungan",
+        "air limbah",
+        "baku mutu",
+        "pertek",
+        "ipal",
+        "limbah b3",
+        "amdal",
+        "ukl-upl",
+        "emisi",
+        "pencemaran",
+        "konservasi",
+        "wastewater",
+        "effluent",
+        "hazardous waste",
+        "environmental",
+        "emission",
+    ],
+    "Energi, Migas & Pertambangan": [
+        "esdm",
+        "energi",
+        "minerba",
+        "pertambangan",
+        "migas",
+        "minyak dan gas",
+        "panas bumi",
+        "kelistrikan",
+        "smkp",
+        "alat berat",
+        "mining",
+        "oil and gas",
+        "energy",
+        "trenching",
+        "excavation",
+    ],
+    "K3 & Keselamatan Kerja": [
+        "keselamatan",
+        "kesehatan kerja",
+        "k3",
+        "smk3",
+        "kecelakaan",
+        "bahaya",
+        "loto",
+        "lockout",
+        "tagout",
+        "ruang terbatas",
+        "ketinggian",
+        "apd",
+        "alat pelindung",
+        "kebakaran",
+        "osha",
+        "safety",
+        "hazard",
+        "injury",
+        "toxic",
+        "exposure",
+        "violations",
+        "penalties",
+        "fatality",
+        "construction",
+        "confined space",
+    ],
+    "Ketenagakerjaan Umum": [
+        "ketenagakerjaan",
+        "upah",
+        "pekerja",
+        "buruh",
+        "serikat",
+        "perselisihan",
+        "jaminan sosial",
+        "bpjs",
+        "pelatihan kerja",
+        "kompetensi",
+    ],
+}
+
+
+def classify_regulation(title, source):
+  """Menentukan tag topik teknis dan apakah item layak dikirim ke Telegram."""
+  title_lower = title.lower()
+
+  # Cek kecocokan kata kunci berdasarkan prioritas teknis
+  for topic, keywords in TOPIC_KEYWORDS.items():
+    if any(kw in title_lower for kw in keywords):
+      return topic, True
+
+  # Jika sumber dari OSHA namun tidak kena kata kunci spesifik, tetap relevan K3
+  if source == "OSHA US":
+    return "K3 & Keselamatan Kerja", True
+
+  # Sisanya dikategorikan sebagai Administratif / Umum (tidak dikirim alert Telegram)
+  return "Administratif / Umum", False
+
 
 def load_logged_items():
   if not os.path.exists(LOG_FILE):
     return []
   with open(LOG_FILE, "r", encoding="utf-8") as f:
-    return json.load(f)
+    items = json.load(f)
+
+  # Lengkapi item lama yang belum memiliki field topic_tag
+  for item in items:
+    if "topic_tag" not in item:
+      topic, is_relevant = classify_regulation(
+          item.get("title", ""), item.get("source", "")
+      )
+      item["topic_tag"] = topic
+      if not is_relevant and item.get("compliance_status") in (
+          None,
+          "Pending Review",
+      ):
+        item["compliance_status"] = "Tidak Relevan (Administratif)"
+  return items
 
 
 def save_logged_items(items):
@@ -44,13 +153,12 @@ def save_logged_items(items):
 
 
 def export_legal_registers(items):
-  """Menghasilkan file CSV dan tabel Markdown untuk kebutuhan audit ISO 45001 / ISO 14001."""
-  # Urutkan dari yang terbaru terdeteksi
+  """Menghasilkan file CSV dan tabel Markdown dengan kolom Topik Teknis."""
   sorted_items = sorted(
       items, key=lambda x: x.get("detected_at", ""), reverse=True
   )
 
-  # 1. Ekspor ke CSV (kompatibel dengan Excel menggunakan utf-8-sig)
+  # 1. Ekspor ke CSV
   os.makedirs(os.path.dirname(CSV_FILE), exist_ok=True)
   with open(CSV_FILE, "w", newline="", encoding="utf-8-sig") as f:
     writer = csv.writer(f)
@@ -58,7 +166,7 @@ def export_legal_registers(items):
         "No",
         "Tanggal Terdeteksi",
         "Sumber",
-        "Kategori",
+        "Topik Teknis",
         "Judul Regulasi / Berita",
         "Tautan Dokumen",
         "Status Evaluasi Kepatuhan",
@@ -68,10 +176,10 @@ def export_legal_registers(items):
           idx,
           item.get("detected_at", "-"),
           item.get("source", "-"),
-          item.get("category", "-"),
+          item.get("topic_tag", "-"),
           item.get("title", "-"),
           item.get("url", "-"),
-          item.get("compliance_status", "Perlu Tinjauan (Pending Review)"),
+          item.get("compliance_status", "Pending Review"),
       ])
 
   # 2. Ekspor ke Markdown (LEGAL_REGISTER.md)
@@ -84,18 +192,19 @@ def export_legal_registers(items):
       ),
       "",
       (
-          "| No | Tanggal | Sumber | Kategori | Judul Regulasi / Rilis | Status"
-          " Audit |"
+          "| No | Tanggal | Sumber | Topik Teknis | Judul Regulasi / Rilis |"
+          " Status Audit |"
       ),
       "| :--- | :--- | :--- | :--- | :--- | :--- |",
   ]
   for idx, item in enumerate(sorted_items, start=1):
     clean_title = item.get("title", "-").replace("|", "-")
     url = item.get("url", "#")
+    topic = item.get("topic_tag", "-")
     status = item.get("compliance_status", "Pending Review")
     lines.append(
         f"| {idx} | {item.get('detected_at', '-')} | {item.get('source', '-')} |"
-        f" {item.get('category', '-')} | [{clean_title}]({url}) | {status} |"
+        f" {topic} | [{clean_title}]({url}) | {status} |"
     )
 
   with open(MD_FILE, "w", encoding="utf-8") as f:
@@ -142,14 +251,20 @@ def fetch_osha_news():
         full_url = (
             f"https://www.osha.gov{href}" if href.startswith("/") else href
         )
+        topic, is_relevant = classify_regulation(title, "OSHA US")
         results.append({
             "id": generate_id(full_url),
             "detected_at": get_today_date(),
             "source": "OSHA US",
-            "category": "K3 Internasional",
+            "topic_tag": topic,
+            "is_relevant": is_relevant,
             "title": title,
             "url": full_url,
-            "compliance_status": "Pending Review",
+            "compliance_status": (
+                "Pending Review"
+                if is_relevant
+                else "Tidak Relevan (Administratif)"
+            ),
         })
     print(f"[OSHA] Berhasil menarik {len(results)} item.")
   except Exception as e:
@@ -168,11 +283,9 @@ def fetch_jdih_kemnaker():
     seen_urls = set()
     for a_tag in soup.find_all("a", href=True):
       href = a_tag["href"].strip()
-      # Kunci hanya pada path detail peraturan resmi Kemnaker
       if "/peraturan/detail/" not in href:
         continue
 
-      # Pisahkan elemen teks anak (tanggal, nomor, judul) dengan " - "
       parts = [t.strip() for t in a_tag.stripped_strings if t.strip()]
       title = " - ".join(parts)
 
@@ -184,20 +297,86 @@ def fetch_jdih_kemnaker():
         continue
 
       seen_urls.add(full_url)
+      topic, is_relevant = classify_regulation(title, "JDIH Kemnaker")
       results.append({
           "id": generate_id(full_url),
           "detected_at": get_today_date(),
           "source": "JDIH Kemnaker",
-          "category": "K3 & Ketenagakerjaan (ID)",
+          "topic_tag": topic,
+          "is_relevant": is_relevant,
           "title": title,
           "url": full_url,
-          "compliance_status": "Pending Review",
+          "compliance_status": (
+              "Pending Review"
+              if is_relevant
+              else "Tidak Relevan (Administratif)"
+          ),
       })
       if len(results) >= 5:
         break
     print(f"[JDIH Kemnaker] Berhasil menarik {len(results)} item valid.")
   except Exception as e:
     print(f"[JDIH Kemnaker] Gagal mengambil data: {e}")
+  return results
+
+
+def fetch_jdihn_nasional():
+  """Mengambil regulasi terbaru dari portal JDIHN Nasional (fokus Lingkungan & ESDM)."""
+  base_url = "https://jdihn.go.id"
+  results = []
+  try:
+    res = requests.get(base_url, headers=HEADERS, timeout=25, verify=False)
+    res.raise_for_status()
+    soup = BeautifulSoup(res.text, "html.parser")
+
+    seen_urls = set()
+    for a_tag in soup.find_all("a", href=True):
+      href = a_tag["href"].strip()
+      parts = [t.strip() for t in a_tag.stripped_strings if t.strip()]
+      title = " - ".join(parts)
+
+      if not REGULATION_PATTERN.search(title):
+        continue
+
+      # Saring hanya regulasi terkait Lingkungan Hidup, Kehutanan, atau ESDM
+      title_lower = title.lower()
+      is_target_ministry = any(
+          kw in title_lower
+          for kw in [
+              "lingkungan hidup",
+              "kehutanan",
+              "energi dan sumber daya mineral",
+              "esdm",
+              "air limbah",
+              "baku mutu",
+              "pertambangan",
+              "migas",
+          ]
+      )
+      if not is_target_ministry:
+        continue
+
+      full_url = f"{base_url}{href}" if href.startswith("/") else href
+      if not full_url.startswith("http") or full_url in seen_urls:
+        continue
+
+      seen_urls.add(full_url)
+      topic, is_relevant = classify_regulation(title, "JDIHN Nasional")
+      results.append({
+          "id": generate_id(full_url),
+          "detected_at": get_today_date(),
+          "source": "JDIHN Nasional",
+          "topic_tag": topic,
+          "is_relevant": is_relevant,
+          "title": title,
+          "url": full_url,
+          "compliance_status": "Pending Review",
+      })
+      if len(results) >= 5:
+        break
+    print(f"[JDIHN Nasional] Berhasil menarik {len(results)} item relevan.")
+  except Exception as e:
+    print(f"[JDIHN Nasional] Gagal mengambil data: {e}")
   return results
 
 
@@ -208,27 +387,33 @@ def main():
   fetched_items = []
   fetched_items.extend(fetch_osha_news())
   fetched_items.extend(fetch_jdih_kemnaker())
+  fetched_items.extend(fetch_jdihn_nasional())
 
   new_items = [item for item in fetched_items if item["id"] not in logged_ids]
 
   for item in new_items:
-    msg = (
-        "📋 <b>Pembaruan Regulasi HSE Baru</b>\n"
-        f"<b>Sumber:</b> {item['source']} ({item['category']})\n"
-        f"<b>Judul:</b> {item['title']}\n"
-        f"<b>Tanggal Deteksi:</b> {item['detected_at']}\n"
-        f"<b>Tautan:</b> {item['url']}"
-    )
-    send_telegram_alert(msg)
+    # Simpan metadata bersih ke log (hapus key internal is_relevant sebelum disimpan)
+    is_relevant = item.pop("is_relevant", True)
     logged_items.append(item)
-    print(f"Terkirim: [{item['source']}] {item['title']}")
 
-  if new_items:
-    save_logged_items(logged_items)
-  else:
-    print("Tidak ada pembaruan regulasi baru.")
+    if is_relevant:
+      msg = (
+          "📋 <b>Pembaruan Regulasi HSE Baru</b>\n"
+          f"<b>Topik:</b> #{item['topic_tag'].replace(' ', '_')}\n"
+          f"<b>Sumber:</b> {item['source']}\n"
+          f"<b>Judul:</b> {item['title']}\n"
+          f"<b>Tanggal Deteksi:</b> {item['detected_at']}\n"
+          f"<b>Tautan:</b> {item['url']}"
+      )
+      send_telegram_alert(msg)
+      print(f"Terkirim ke Telegram: [{item['topic_tag']}] {item['title']}")
+    else:
+      print(
+          f"Dicatat (Skip Alert - Administratif): [{item['source']}]"
+          f" {item['title']}"
+      )
 
-  # Selalu sinkronkan file CSV dan Markdown dari log terbaru
+  save_logged_items(logged_items)
   export_legal_registers(logged_items)
 
 
