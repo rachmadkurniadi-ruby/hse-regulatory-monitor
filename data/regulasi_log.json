@@ -127,5 +127,104 @@
     "title": "CSB Process Safety Training Application",
     "url": "https://www.csb.gov/news/csb-process-safety-training-application-/",
     "compliance_status": "Pending Review"
+  },
+  {
+    "id": "b71fe7212c79b1d5",
+    "detected_at": "2026-12-16",
+    "source": "Middle East HSE (ADPHC/Dubai)",
+    "topic_tag": "Middle East & GCC HSE",
+    "title": "Festival Of Health Landing Page",
+    "url": "https://www.adphc.gov.ae/Public-Health-Programs/Festival-of-Health-Landing-Page",
+    "compliance_status": "Pending Review"
+  },
+  {
+    "id": "2ff7ca651e08f578",
+    "detected_at": "2026-12-16",
+    "source": "Middle East HSE (ADPHC/Dubai)",
+    "topic_tag": "K3 & Keselamatan Kerja Umum",
+    "title": "Workplace wellness and Safety Program",
+    "url": "https://www.adphc.gov.ae/Public-Health-Programs/Workplace-wellness-and-Safety-Program",
+    "compliance_status": "Pending Review"
+  },
+  {
+    "id": "5b9e8e995f1c7785",
+    "detected_at": "2026-12-16",
+    "source": "Middle East HSE (ADPHC/Dubai)",
+    "topic_tag": "Middle East & GCC HSE",
+    "title": "Sustainability Initiative",
+    "url": "https://www.adphc.gov.ae/Public-Health-Programs/Sustainability-Initiative",
+    "compliance_status": "Pending Review"
+  },
+  {
+    "id": "8ab9f8fb4e13da4d",
+    "detected_at": "2026-12-16",
+    "source": "Middle East HSE (ADPHC/Dubai)",
+    "topic_tag": "Middle East & GCC HSE",
+    "title": "Women and Child Health Program",
+    "url": "https://www.adphc.gov.ae/Public-Health-Programs/Women-and-Child-Health-Program",
+    "compliance_status": "Pending Review"
+  },
+  {
+    "id": "a4b7b969df212321",
+    "detected_at": "2026-12-16",
+    "source": "Middle East HSE (ADPHC/Dubai)",
+    "topic_tag": "Middle East & GCC HSE",
+    "title": "Health promoting schools campaign",
+    "url": "https://www.adphc.gov.ae/Public-Health-Programs/Health-promoting-schools-campaign",
+    "compliance_status": "Pending Review"
+  },
+  {
+    "id": "c70a7c9da1e07ccb",
+    "detected_at": "2026-12-16",
+    "source": "Middle East HSE (ADPHC/Dubai)",
+    "topic_tag": "Konstruksi & Infrastruktur",
+    "title": "Mosque construction permits simplified",
+    "url": "https://www.dm.gov.ae/%d8%aa%d8%a8%d8%b3%d9%8a%d8%b7-%d8%a5%d8%ac%d8%b1%d8%a7%d8%a1%d8%a7%d8%aa-%d8%aa%d8%b1%d8%a7%d8%ae%d9%8a%d8%b5-%d8%a8%d9%86%d8%a7%d8%a1-%d8%a7%d9%84%d9%85%d8%b3%d8%a7%d8%ac%d8%af/",
+    "compliance_status": "Pending Review"
+  },
+  {
+    "id": "deb60c6cf372c5d0",
+    "detected_at": "2026-12-16",
+    "source": "JDIH ESDM",
+    "topic_tag": "Pertambangan & Minerba",
+    "title": "Keputusan Menteri Energi dan Sumber Daya Mineral Nomor 481.K/MB.01/MEM.B/2026 tentang Harga Mineral Logam Acuan dan Harga Batubara Acuan Untuk Periode Kedua Bulan Desember Tahun 2026",
+    "url": "https://jdih.esdm.go.id/dokumen/view?id=2848",
+    "compliance_status": "Pending Review"
+  },
+  {
+    "id": "643ff39151e70724",
+    "detected_at": "2026-12-16",
+    "source": "JDIH ESDM",
+    "topic_tag": "Pertambangan & Minerba",
+    "title": "Peraturan Menteri Energi dan Sumber Daya Mineral Nomor 13 Tahun 2026 tentang Tata Cara Perdagangan Karbon Sekto Energi",
+    "url": "https://jdih.esdm.go.id/dokumen/view?id=2846",
+    "compliance_status": "Pending Review"
+  },
+  {
+    "id": "6f72347cc78b818d",
+    "detected_at": "2026-12-16",
+    "source": "JDIH ESDM",
+    "topic_tag": "Pertambangan & Minerba",
+    "title": "Peraturan Menteri Energi dan Sumber Daya Mineral Nomor 14 Tahun 2024 tentang Penyelenggaraan Izin Pengusahaan Air Tanah dan Persetujuan Penggunaan Air Tanah",
+    "url": "https://jdih.esdm.go.id/dokumen/view?id=2497",
+    "compliance_status": "Pending Review"
+  },
+  {
+    "id": "9f008b722241e95d",
+    "detected_at": "2026-12-16",
+    "source": "JDIH ESDM",
+    "topic_tag": "Migas, Energi & Kelistrikan",
+    "title": "Undang-Undang No. 5 Tahun 1999 tentang Larangan Praktek Monopoli Dan Persaingan Usaha Tidak Sehat",
+    "url": "https://jdih.esdm.go.id/dokumen/view?id=37",
+    "compliance_status": "Pending Review"
+  },
+  {
+    "id": "8f0b4ae0033b1a7f",
+    "detected_at": "2026-12-16",
+    "source": "JDIH ESDM",
+    "topic_tag": "Pertambangan & Minerba",
+    "title": "Peraturan Menteri Energi dan Sumber Daya Mineral Nomor 17 Tahun 2025 tentang Tata Cara Penyusunan, Penyampaian, dan Persetujuan Rencana Kerja dan Anggaran Biaya Serta Tata Cara Pelaporan Pelaksanaan Kegiatan Usaha Pertambangan Mineral dan Batubara",
+    "url": "https://jdih.esdm.go.id/dokumen/view?id=2615",
+    "compliance_status": "Pending Review"
   }
 ]
