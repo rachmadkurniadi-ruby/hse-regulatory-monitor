@@ -91,5 +91,41 @@
     "url": "https://jdih.kemnaker.go.id/peraturan/detail/2219/peraturan-menteri-ketenagakerjaan-nomor-10-tahun-2022",
     "compliance_status": "Pending Review",
     "topic_tag": "Ketenagakerjaan Umum"
+  },
+  {
+    "id": "aaceb55b04b183ec",
+    "detected_at": "2026-12-16",
+    "source": "US CSB",
+    "topic_tag": "Energi, Migas & Pertambangan",
+    "title": "Performance and Accountability Report",
+    "url": "https://www.csb.gov/csb-performance-and-accountability-reports-/",
+    "compliance_status": "Pending Review"
+  },
+  {
+    "id": "5d4c6b6d5a84ce74",
+    "detected_at": "2026-12-16",
+    "source": "US CSB",
+    "topic_tag": "Lingkungan & Air Limbah",
+    "title": "Drivers of Critical Chemical Safety Change",
+    "url": "https://www.csb.gov/news/cdl-being-updated-/",
+    "compliance_status": "Pending Review"
+  },
+  {
+    "id": "81ae4b9b9b288666",
+    "detected_at": "2026-12-16",
+    "source": "US CSB",
+    "topic_tag": "Energi, Migas & Pertambangan",
+    "title": "Released Advocacy Products",
+    "url": "https://www.csb.gov/news/released-advocacy-products/",
+    "compliance_status": "Pending Review"
+  },
+  {
+    "id": "24397736399eb44c",
+    "detected_at": "2026-12-16",
+    "source": "US CSB",
+    "topic_tag": "Energi, Migas & Pertambangan",
+    "title": "CSB Process Safety Training Application",
+    "url": "https://www.csb.gov/news/csb-process-safety-training-application-/",
+    "compliance_status": "Pending Review"
   }
 ]
