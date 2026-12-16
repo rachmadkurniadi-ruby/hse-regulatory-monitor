@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import time
 from bs4 import BeautifulSoup
 import requests
 import urllib3
@@ -17,6 +18,7 @@ MD_FILE = "LEGAL_REGISTER.md"
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 
 HEADERS = {
     "User-Agent": (
@@ -208,7 +210,6 @@ TOPIC_KEYWORDS = {
     ],
 }
 
-# Mapping default PIC berdasarkan sektor industri untuk item hasil scraping otomatis
 DEFAULT_PIC_MAP = {
     "Middle East & GCC HSE": "HSE & Project Operations",
     "Konstruksi & Infrastruktur": "HSE & Project Engineering",
@@ -232,11 +233,106 @@ def get_next_review_date(days=180):
 def ensure_iso_audit_fields(item):
   """Memastikan setiap item memiliki atribut lengkap audit ISO 45001 & ISO 14001."""
   topic = item.get("topic_tag", "K3 & Keselamatan Kerja Umum")
-  item.setdefault("applicable_clause", "Seluruh Klausul Terkait (Perlu Tinjauan Pasal)")
+  item.setdefault("obligation_summary", "-")
+  item.setdefault(
+      "applicable_clause", "Seluruh Klausul Terkait (Perlu Tinjauan Pasal)"
+  )
   item.setdefault("internal_reference", "Register K3L / SOP Terkait")
   item.setdefault("pic_department", DEFAULT_PIC_MAP.get(topic, "HSE Department"))
   item.setdefault("last_evaluated", item.get("detected_at", get_today_date()))
   item.setdefault("next_review_date", get_next_review_date(180))
+  return item
+
+
+def fetch_page_excerpt(url, max_chars=3500):
+  """Mengambil teks isi utama dari halaman detail regulasi untuk dianalisis AI."""
+  try:
+    res = requests.get(url, headers=HEADERS, timeout=15, verify=False)
+    res.raise_for_status()
+    soup = BeautifulSoup(res.text, "html.parser")
+
+    for tag in soup(["script", "style", "nav", "footer", "header"]):
+      tag.decompose()
+
+    paragraphs = [
+        re.sub(r"\s+", " ", p.get_text(" ", strip=True))
+        for p in soup.find_all(["p", "li", "td"])
+        if len(p.get_text(strip=True)) > 35
+    ]
+    combined = "\n".join(paragraphs)
+    return combined[:max_chars]
+  except Exception as e:
+    print(f"[Page Excerpt] Gagal membaca teks halaman {url}: {e}")
+    return ""
+
+
+def analyze_with_gemini(item):
+  """Menggunakan Gemini API untuk mengekstrak ringkasan kewajiban dan dokumen terdampak."""
+  if not GEMINI_API_KEY:
+    return item
+
+  excerpt = fetch_page_excerpt(item.get("url", ""))
+  source_context = (
+      excerpt
+      if len(excerpt) >= 120
+      else "Teks isi detail tidak tersedia di halaman web (hanya judul/metadata)."
+  )
+
+  prompt = (
+      "Anda adalah Senior HSE Lead Auditor (ISO 45001 & ISO 14001). Analisis"
+      " pembaruan regulasi/rilis keselamatan berikut untuk kebutuhan Legal"
+      " Register perusahaan.\n\n"
+      f"Sumber: {item.get('source')}\n"
+      f"Sektor: {item.get('topic_tag')}\n"
+      f"Judul: {item.get('title')}\n"
+      f"Cuplikan Teks Halaman:\n{source_context}\n\n"
+      "Instruksi ketat:\n"
+      "1. Jawab HANYA dalam format JSON valid dengan 3 kunci:"
+      ' "obligation_summary", "applicable_clause", dan "internal_reference".\n'
+      "2. obligation_summary: Ringkasan inti kewajiban, temuan pelanggaran, atau"
+      " perubahan aturan dalam 1-2 kalimat Bahasa Indonesia yang padat dan"
+      " operasional. Jika cuplikan teks tidak tersedia, rangkum fokus topiknya"
+      " secara objektif dan tambahkan catatan perlu unduh dokumen resmi.\n"
+      "3. applicable_clause: Sebutkan standar/pasal/regulasi spesifik yang"
+      " disebut dalam teks (misal: 29 CFR 1910.147 LOTO, atau PP 22/2021). Jika"
+      " tidak tertulis di cuplikan teks, isi persis dengan: 'Perlu verifikasi"
+      " pasal pada dokumen sumber'. Jangan mengarang nomor pasal.\n"
+      "4. internal_reference: Sebutkan 1-2 contoh dokumen/SOP/izin perusahaan"
+      " yang paling terdampak (misal: 'SOP LOTO, HIRADC & Program Inspeksi"
+      " Mesin')."
+  )
+
+  endpoint = (
+      "https://generativelanguage.googleapis.com/v1beta/models/"
+      f"gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+  )
+  payload = {
+      "contents": [{"parts": [{"text": prompt}]}],
+      "generationConfig": {
+          "temperature": 0.2,
+          "responseMimeType": "application/json",
+      },
+  }
+
+  try:
+    res = requests.post(endpoint, json=payload, timeout=25)
+    res.raise_for_status()
+    data = res.json()
+    raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
+    parsed = json.loads(raw_text)
+
+    if parsed.get("obligation_summary"):
+      item["obligation_summary"] = str(parsed["obligation_summary"]).strip()
+    if parsed.get("applicable_clause"):
+      item["applicable_clause"] = str(parsed["applicable_clause"]).strip()
+    if parsed.get("internal_reference"):
+      item["internal_reference"] = str(parsed["internal_reference"]).strip()
+
+    print(f"[Gemini AI] Berhasil menganalisis: {item['title'][:55]}...")
+    time.sleep(2)  # Jeda aman untuk menghormati rate limit Free Tier
+  except Exception as e:
+    print(f"[Gemini AI] Dilewati (fallback ke default): {e}")
+
   return item
 
 
@@ -311,7 +407,6 @@ def load_logged_items():
 
   existing_ids = {item["id"] for item in items}
 
-  # Gabungkan regulasi baseline Indonesia jika belum ada di regulasi_log.json
   if os.path.exists(BASELINE_FILE):
     with open(BASELINE_FILE, "r", encoding="utf-8") as f:
       baseline_items = json.load(f)
@@ -327,7 +422,6 @@ def load_logged_items():
           " database."
       )
 
-  # Migrasi otomatis item lama agar memiliki status & kolom audit ISO lengkap
   for item in items:
     status = item.get("compliance_status", "")
     if status in ("", "Pending Review", None) or "topic_tag" not in item:
@@ -348,13 +442,11 @@ def save_logged_items(items):
 
 
 def export_legal_registers(items):
-  """Mengekspor regulasi aktif & relevan lengkap dengan kolom audit ISO 45001 / ISO 14001."""
   active_items = [
       item
       for item in items
       if item.get("compliance_status", "").startswith("Relevan")
   ]
-  # Urutkan: Baseline di bagian atas atau urutkan berdasarkan tanggal terbaru
   sorted_items = sorted(
       active_items,
       key=lambda x: (
@@ -364,7 +456,7 @@ def export_legal_registers(items):
       reverse=False,
   )
 
-  # 1. Ekspor ke CSV (Siap Audit Excel / Power BI)
+  # 1. Ekspor ke CSV
   os.makedirs(os.path.dirname(CSV_FILE), exist_ok=True)
   with open(CSV_FILE, "w", newline="", encoding="utf-8-sig") as f:
     writer = csv.writer(f)
@@ -374,6 +466,7 @@ def export_legal_registers(items):
         "Sumber",
         "Sektor / Kawasan",
         "Judul Regulasi / Rilis",
+        "Ringkasan Kewajiban / Temuan",
         "Pasal / Klausul Berlaku",
         "Referensi Dokumen Internal (SOP/Izin)",
         "PIC Departemen",
@@ -389,6 +482,7 @@ def export_legal_registers(items):
           item.get("source", "-"),
           item.get("topic_tag", "-"),
           item.get("title", "-"),
+          item.get("obligation_summary", "-"),
           item.get("applicable_clause", "-"),
           item.get("internal_reference", "-"),
           item.get("pic_department", "-"),
@@ -410,14 +504,15 @@ def export_legal_registers(items):
       ),
       "",
       (
-          "| No | Sektor / Kawasan | Judul Regulasi / Rilis | Pasal / Klausul"
-          " Berlaku | Referensi Internal (SOP/Izin) | PIC | Status Kepatuhan"
-          " | Tinjauan Berikutnya |"
+          "| No | Sektor / Kawasan | Judul Regulasi / Rilis | Ringkasan"
+          " Kewajiban / Temuan | Pasal / Klausul Berlaku | Referensi Internal"
+          " (SOP/Izin) | PIC | Status Kepatuhan | Tinjauan Berikutnya |"
       ),
-      "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+      "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
   ]
   for idx, item in enumerate(sorted_items, start=1):
     clean_title = item.get("title", "-").replace("|", "-")
+    clean_summary = item.get("obligation_summary", "-").replace("|", "-")
     clean_clause = item.get("applicable_clause", "-").replace("|", "-")
     clean_ref = item.get("internal_reference", "-").replace("|", "-")
     url = item.get("url", "#")
@@ -429,7 +524,8 @@ def export_legal_registers(items):
 
     lines.append(
         f"| {idx} | {topic} | [{clean_title}]({url}) *({source})* |"
-        f" {clean_clause} | {clean_ref} | {pic} | {status} | {next_rev} |"
+        f" {clean_summary} | {clean_clause} | {clean_ref} | {pic} | {status} |"
+        f" {next_rev} |"
     )
 
   with open(MD_FILE, "w", encoding="utf-8") as f:
@@ -792,17 +888,27 @@ def main():
 
   for item in new_items:
     is_relevant = item.pop("is_relevant", True)
+
+    if is_relevant:
+      item = analyze_with_gemini(item)
+
     logged_items.append(item)
 
     if is_relevant:
+      summary_line = (
+          f"<b>Inti Kewajiban/Temuan:</b> {item['obligation_summary']}\n"
+          if item.get("obligation_summary") not in ("-", "", None)
+          else ""
+      )
       msg = (
           "📋 <b>Pembaruan Regulasi HSE Baru</b>\n"
           f"<b>Sektor:</b> #{item['topic_tag'].replace(' ', '_')}\n"
           f"<b>Sumber:</b> {item['source']}\n"
-          f"<b>PIC Default:</b> {item['pic_department']}\n"
-          f"<b>Status:</b> {item['compliance_status']}\n"
           f"<b>Judul:</b> {item['title']}\n"
-          f"<b>Jadwal Tinjauan:</b> {item['next_review_date']}\n"
+          f"{summary_line}"
+          f"<b>Dokumen Terdampak:</b> {item['internal_reference']}\n"
+          f"<b>PIC Default:</b> {item['pic_department']} | <b>Tinjauan:</b>"
+          f" {item['next_review_date']}\n"
           f"<b>Tautan:</b> {item['url']}"
       )
       send_telegram_alert(msg)
