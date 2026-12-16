@@ -22,14 +22,83 @@ HEADERS = {
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
         "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
     ),
-    "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+    "Accept-Language": "en-US,en;q=0.9,id;q=0.8",
 }
 
 REGULATION_PATTERN = re.compile(
     r"(nomor|no\.?)\s*\d+.*tahun\s*\d{4}", re.IGNORECASE
 )
 
+# Taksonomi Kata Kunci Lintas Sektor & Kawasan (termasuk Middle East / GCC)
 TOPIC_KEYWORDS = {
+    "Middle East & GCC HSE": [
+        "qatar",
+        "uae",
+        "united arab emirates",
+        "abu dhabi",
+        "dubai",
+        "saudi",
+        "gcc",
+        "middle east",
+        "oshad",
+        "adphc",
+        "qcs",
+        "kahramaa",
+        "moecc",
+        "qatarenergy",
+        "adnoc",
+        "aramco",
+        "heat stress",
+        "midday break",
+    ],
+    "Pertambangan & Minerba": [
+        "pertambangan",
+        "minerba",
+        "tambang",
+        "batubara",
+        "mineral",
+        "smkp",
+        "kepdirjen",
+        "alat berat",
+        "hauling",
+        "peledakan",
+        "blasting",
+        "tailing",
+        "reklamasi",
+        "pascatambang",
+        "iup",
+        "iujp",
+        "mining",
+        "mine",
+        "msha",
+        "quarry",
+        "excavation",
+        "surface mine",
+        "coal",
+        "metal and nonmetal",
+    ],
+    "Migas, Energi & Kelistrikan": [
+        "esdm",
+        "energi",
+        "migas",
+        "minyak dan gas",
+        "panas bumi",
+        "geothermal",
+        "kelistrikan",
+        "ketenagalistrikan",
+        "kilang",
+        "pipa penyalur",
+        "oil and gas",
+        "refinery",
+        "petrochemical",
+        "pipeline",
+        "offshore",
+        "drilling",
+        "energy",
+        "electrical",
+        "high voltage",
+        "csb",
+    ],
     "Lingkungan & Air Limbah": [
         "lingkungan",
         "air limbah",
@@ -50,61 +119,68 @@ TOPIC_KEYWORDS = {
         "environmental",
         "emission",
         "air quality",
-        "chemical",
         "pfas",
         "epa",
     ],
-    "Energi, Migas & Pertambangan": [
-        "esdm",
-        "energi",
-        "minerba",
-        "pertambangan",
-        "migas",
-        "minyak dan gas",
-        "panas bumi",
-        "kelistrikan",
-        "smkp",
-        "alat berat",
-        "mining",
-        "oil and gas",
-        "refinery",
-        "petrochemical",
-        "pipeline",
-        "energy",
+    "Konstruksi & Infrastruktur": [
+        "konstruksi",
+        "bangunan",
+        "gedung",
+        "perancah",
+        "scaffolding",
+        "ketinggian",
+        "galian",
+        "crane",
+        "pesawat angkat",
+        "construction",
         "trenching",
-        "excavation",
-        "explosion",
-        "fire",
-        "csb",
+        "fall protection",
+        "demolition",
+        "infrastructure",
     ],
-    "K3 & Keselamatan Kerja": [
+    "Manufaktur, Kimia & Industri Umum": [
+        "manufaktur",
+        "pabrik",
+        "industri",
+        "bahan kimia",
+        "b3",
+        "bejana tekan",
+        "ketel uap",
+        "boiler",
+        "mesin",
+        "loto",
+        "lockout",
+        "tagout",
+        "ruang terbatas",
+        "manufacturing",
+        "chemical",
+        "toxic",
+        "machine guarding",
+        "confined space",
+        "ergonomic",
+        "combustible dust",
+    ],
+    "K3 & Keselamatan Kerja Umum": [
         "keselamatan",
         "kesehatan kerja",
         "k3",
         "smk3",
         "kecelakaan",
         "bahaya",
-        "loto",
-        "lockout",
-        "tagout",
-        "ruang terbatas",
-        "ketinggian",
         "apd",
         "alat pelindung",
         "kebakaran",
+        "tanggap darurat",
         "osha",
         "safety",
         "hazard",
         "injury",
-        "toxic",
         "exposure",
         "violations",
         "penalties",
         "fatality",
-        "construction",
-        "confined space",
     ],
-    "Ketenagakerjaan Umum": [
+    "Ketenagakerjaan & Hubungan Industrial": [
         "ketenagakerjaan",
         "upah",
         "pekerja",
@@ -126,13 +202,16 @@ def classify_regulation(title, source):
     if any(kw in title_lower for kw in keywords):
       return topic, True
 
-  if source in ("OSHA US", "US EPA", "US CSB"):
-    default_map = {
-        "OSHA US": "K3 & Keselamatan Kerja",
-        "US EPA": "Lingkungan & Air Limbah",
-        "US CSB": "Energi, Migas & Pertambangan",
-    }
-    return default_map[source], True
+  default_source_map = {
+      "Middle East HSE (ADPHC/Dubai)": "Middle East & GCC HSE",
+      "US MSHA": "Pertambangan & Minerba",
+      "JDIH ESDM": "Migas, Energi & Kelistrikan",
+      "OSHA US": "K3 & Keselamatan Kerja Umum",
+      "US EPA": "Lingkungan & Air Limbah",
+      "US CSB": "Migas, Energi & Kelistrikan",
+  }
+  if source in default_source_map:
+    return default_source_map[source], True
 
   return "Administratif / Umum", False
 
@@ -176,7 +255,7 @@ def export_legal_registers(items):
         "No",
         "Tanggal Terdeteksi",
         "Sumber",
-        "Topik Teknis",
+        "Sektor / Kawasan",
         "Judul Regulasi / Berita",
         "Tautan Dokumen",
         "Status Evaluasi Kepatuhan",
@@ -194,7 +273,8 @@ def export_legal_registers(items):
 
   # 2. Ekspor ke Markdown (LEGAL_REGISTER.md)
   lines = [
-      "# Daftar Identifikasi Peraturan K3 & Lingkungan (HSE Legal Register)",
+      "# Daftar Identifikasi Peraturan K3, Pertambangan, Lingkungan & Middle"
+      " East (HSE Legal Register)",
       "",
       (
           f"*Terakhir diperbarui otomatis: **{get_today_date()} (UTC)** | Total"
@@ -202,8 +282,8 @@ def export_legal_registers(items):
       ),
       "",
       (
-          "| No | Tanggal | Sumber | Topik Teknis | Judul Regulasi / Rilis |"
-          " Status Audit |"
+          "| No | Tanggal | Sumber | Sektor / Kawasan | Judul Regulasi / Rilis"
+          " | Status Audit |"
       ),
       "| :--- | :--- | :--- | :--- | :--- | :--- |",
   ]
@@ -245,6 +325,81 @@ def send_telegram_alert(message):
   response.raise_for_status()
 
 
+def fetch_middle_east_hse():
+  """Mengambil pembaruan regulasi/keselamatan dari otoritas kawasan Teluk (UAE/GCC)."""
+  sources = [
+      (
+          "https://www.adphc.gov.ae/en/Media-Center/News",
+          "https://www.adphc.gov.ae",
+      ),
+      ("https://www.dm.gov.ae/media-center/news/", "https://www.dm.gov.ae"),
+  ]
+  results = []
+  seen_urls = set()
+
+  for target_url, base_url in sources:
+    try:
+      res = requests.get(target_url, headers=HEADERS, timeout=20, verify=False)
+      res.raise_for_status()
+      soup = BeautifulSoup(res.text, "html.parser")
+
+      for a_tag in soup.find_all("a", href=True):
+        title = re.sub(r"\s+", " ", a_tag.get_text(" ", strip=True))
+        href = a_tag["href"].strip()
+        if len(title) < 25:
+          continue
+
+        # Saring berita/rilis yang berkaitan dengan keselamatan, kesehatan kerja, atau lingkungan
+        if not any(
+            kw in title.lower()
+            for kw in [
+                "safety",
+                "health",
+                "oshad",
+                "environment",
+                "worker",
+                "heat",
+                "sustainability",
+                "waste",
+                "regulation",
+                "standard",
+                "inspection",
+                "hazardous",
+                "construction",
+            ]
+        ):
+          continue
+
+        full_url = f"{base_url}{href}" if href.startswith("/") else href
+        if not full_url.startswith("http") or full_url in seen_urls:
+          continue
+
+        seen_urls.add(full_url)
+        topic, is_relevant = classify_regulation(
+            title, "Middle East HSE (ADPHC/Dubai)"
+        )
+        results.append({
+            "id": generate_id(full_url),
+            "detected_at": get_today_date(),
+            "source": "Middle East HSE (ADPHC/Dubai)",
+            "topic_tag": topic,
+            "is_relevant": is_relevant,
+            "title": title,
+            "url": full_url,
+            "compliance_status": "Pending Review",
+        })
+        if len(results) >= 5:
+          break
+      print(
+          f"[Middle East HSE] Berhasil menarik {len(results)} item dari"
+          f" {base_url}."
+      )
+    except Exception as e:
+      print(f"[Middle East HSE] Gagal mengakses {base_url}: {e}")
+
+  return results
+
+
 def fetch_osha_news():
   url = "https://www.osha.gov/news/newsreleases"
   results = []
@@ -279,6 +434,47 @@ def fetch_osha_news():
     print(f"[OSHA] Berhasil menarik {len(results)} item.")
   except Exception as e:
     print(f"[OSHA] Gagal mengambil data: {e}")
+  return results
+
+
+def fetch_msha_mining():
+  url = "https://www.msha.gov/news-media/news-releases"
+  results = []
+  try:
+    res = requests.get(url, headers=HEADERS, timeout=20)
+    res.raise_for_status()
+    soup = BeautifulSoup(res.text, "html.parser")
+
+    seen_urls = set()
+    for a_tag in soup.select(
+        ".views-row a, h3 a, .usa-collection__heading a"
+    ):
+      title = re.sub(r"\s+", " ", a_tag.get_text(" ", strip=True))
+      href = a_tag.get("href", "").strip()
+      if len(title) < 20 or not href:
+        continue
+
+      full_url = f"https://www.msha.gov{href}" if href.startswith("/") else href
+      if full_url in seen_urls or "news-releases" == href.strip("/"):
+        continue
+
+      seen_urls.add(full_url)
+      topic, is_relevant = classify_regulation(title, "US MSHA")
+      results.append({
+          "id": generate_id(full_url),
+          "detected_at": get_today_date(),
+          "source": "US MSHA",
+          "topic_tag": topic,
+          "is_relevant": is_relevant,
+          "title": title,
+          "url": full_url,
+          "compliance_status": "Pending Review",
+      })
+      if len(results) >= 5:
+        break
+    print(f"[US MSHA - Pertambangan] Berhasil menarik {len(results)} item.")
+  except Exception as e:
+    print(f"[US MSHA - Pertambangan] Gagal mengambil data: {e}")
   return results
 
 
@@ -330,8 +526,48 @@ def fetch_jdih_kemnaker():
   return results
 
 
+def fetch_jdih_esdm():
+  base_url = "https://jdih.esdm.go.id"
+  results = []
+  try:
+    res = requests.get(base_url, headers=HEADERS, timeout=15, verify=False)
+    res.raise_for_status()
+    soup = BeautifulSoup(res.text, "html.parser")
+
+    seen_urls = set()
+    for a_tag in soup.find_all("a", href=True):
+      href = a_tag["href"].strip()
+      parts = [t.strip() for t in a_tag.stripped_strings if t.strip()]
+      title = " - ".join(parts)
+
+      if not REGULATION_PATTERN.search(title):
+        continue
+
+      full_url = f"{base_url}{href}" if href.startswith("/") else href
+      if not full_url.startswith("http") or full_url in seen_urls:
+        continue
+
+      seen_urls.add(full_url)
+      topic, is_relevant = classify_regulation(title, "JDIH ESDM")
+      results.append({
+          "id": generate_id(full_url),
+          "detected_at": get_today_date(),
+          "source": "JDIH ESDM",
+          "topic_tag": topic,
+          "is_relevant": is_relevant,
+          "title": title,
+          "url": full_url,
+          "compliance_status": "Pending Review",
+      })
+      if len(results) >= 5:
+        break
+    print(f"[JDIH ESDM] Berhasil menarik {len(results)} item valid.")
+  except Exception as e:
+    print(f"[JDIH ESDM] Gagal mengambil data: {e}")
+  return results
+
+
 def fetch_epa_environment():
-  """Mengambil rilis regulasi & penegakan lingkungan (air limbah, emisi, B3) dari US EPA."""
   url = "https://www.epa.gov/newsreleases/search"
   results = []
   try:
@@ -371,7 +607,6 @@ def fetch_epa_environment():
 
 
 def fetch_csb_energy_safety():
-  """Mengambil buletin investigasi keselamatan proses industri & energi dari US CSB."""
   url = "https://www.csb.gov/news/"
   results = []
   try:
@@ -420,8 +655,11 @@ def main():
   logged_ids = {item["id"] for item in logged_items}
 
   fetched_items = []
+  fetched_items.extend(fetch_middle_east_hse())
   fetched_items.extend(fetch_osha_news())
+  fetched_items.extend(fetch_msha_mining())
   fetched_items.extend(fetch_jdih_kemnaker())
+  fetched_items.extend(fetch_jdih_esdm())
   fetched_items.extend(fetch_epa_environment())
   fetched_items.extend(fetch_csb_energy_safety())
 
@@ -434,7 +672,7 @@ def main():
     if is_relevant:
       msg = (
           "📋 <b>Pembaruan Regulasi HSE Baru</b>\n"
-          f"<b>Topik:</b> #{item['topic_tag'].replace(' ', '_')}\n"
+          f"<b>Sektor:</b> #{item['topic_tag'].replace(' ', '_')}\n"
           f"<b>Sumber:</b> {item['source']}\n"
           f"<b>Judul:</b> {item['title']}\n"
           f"<b>Tanggal Deteksi:</b> {item['detected_at']}\n"
