@@ -29,7 +29,7 @@ REGULATION_PATTERN = re.compile(
     r"(nomor|no\.?)\s*\d+.*tahun\s*\d{4}", re.IGNORECASE
 )
 
-# Taksonomi Kata Kunci Lintas Sektor & Kawasan (termasuk Middle East / GCC)
+# Taksonomi Kata Kunci Lintas Sektor & Kawasan
 TOPIC_KEYWORDS = {
     "Middle East & GCC HSE": [
         "qatar",
@@ -50,6 +50,37 @@ TOPIC_KEYWORDS = {
         "aramco",
         "heat stress",
         "midday break",
+    ],
+    "Konstruksi & Infrastruktur": [
+        "konstruksi",
+        "smkk",
+        "jasa konstruksi",
+        "bangunan",
+        "gedung",
+        "perancah",
+        "scaffolding",
+        "ketinggian",
+        "working at height",
+        "galian",
+        "trenching",
+        "excavation",
+        "crane",
+        "pesawat angkat",
+        "rigging",
+        "lifting",
+        "bekisting",
+        "formwork",
+        "pembongkaran",
+        "demolition",
+        "jalan tol",
+        "jembatan",
+        "terowongan",
+        "tunneling",
+        "construction",
+        "fall protection",
+        "infrastructure",
+        "civil works",
+        "cdm",
     ],
     "Pertambangan & Minerba": [
         "pertambangan",
@@ -72,7 +103,6 @@ TOPIC_KEYWORDS = {
         "mine",
         "msha",
         "quarry",
-        "excavation",
         "surface mine",
         "coal",
         "metal and nonmetal",
@@ -121,22 +151,6 @@ TOPIC_KEYWORDS = {
         "air quality",
         "pfas",
         "epa",
-    ],
-    "Konstruksi & Infrastruktur": [
-        "konstruksi",
-        "bangunan",
-        "gedung",
-        "perancah",
-        "scaffolding",
-        "ketinggian",
-        "galian",
-        "crane",
-        "pesawat angkat",
-        "construction",
-        "trenching",
-        "fall protection",
-        "demolition",
-        "infrastructure",
     ],
     "Manufaktur, Kimia & Industri Umum": [
         "manufaktur",
@@ -204,6 +218,8 @@ def classify_regulation(title, source):
 
   default_source_map = {
       "Middle East HSE (ADPHC/Dubai)": "Middle East & GCC HSE",
+      "HSE UK Construction": "Konstruksi & Infrastruktur",
+      "JDIH PUPR": "Konstruksi & Infrastruktur",
       "US MSHA": "Pertambangan & Minerba",
       "JDIH ESDM": "Migas, Energi & Kelistrikan",
       "OSHA US": "K3 & Keselamatan Kerja Umum",
@@ -273,8 +289,8 @@ def export_legal_registers(items):
 
   # 2. Ekspor ke Markdown (LEGAL_REGISTER.md)
   lines = [
-      "# Daftar Identifikasi Peraturan K3, Pertambangan, Lingkungan & Middle"
-      " East (HSE Legal Register)",
+      "# Daftar Identifikasi Peraturan K3, Konstruksi, Pertambangan,"
+      " Lingkungan & Middle East (HSE Legal Register)",
       "",
       (
           f"*Terakhir diperbarui otomatis: **{get_today_date()} (UTC)** | Total"
@@ -325,8 +341,85 @@ def send_telegram_alert(message):
   response.raise_for_status()
 
 
+def fetch_construction_safety():
+  """Mengambil pembaruan regulasi & keselamatan konstruksi (HSE UK & JDIH PUPR)."""
+  results = []
+  seen_urls = set()
+
+  # 1. HSE UK Construction News & Guidance
+  uk_url = "https://press.hse.gov.uk/category/construction/"
+  try:
+    res = requests.get(uk_url, headers=HEADERS, timeout=20)
+    res.raise_for_status()
+    soup = BeautifulSoup(res.text, "html.parser")
+
+    for a_tag in soup.select("h2 a, h3 a, .entry-title a"):
+      title = re.sub(r"\s+", " ", a_tag.get_text(" ", strip=True))
+      href = a_tag.get("href", "").strip()
+      if len(title) < 20 or not href or href in seen_urls:
+        continue
+
+      seen_urls.add(href)
+      topic, is_relevant = classify_regulation(title, "HSE UK Construction")
+      results.append({
+          "id": generate_id(href),
+          "detected_at": get_today_date(),
+          "source": "HSE UK Construction",
+          "topic_tag": topic,
+          "is_relevant": is_relevant,
+          "title": title,
+          "url": href,
+          "compliance_status": "Pending Review",
+      })
+      if len(results) >= 5:
+        break
+    print(f"[HSE UK Construction] Berhasil menarik {len(results)} item.")
+  except Exception as e:
+    print(f"[HSE UK Construction] Gagal mengambil data: {e}")
+
+  # 2. JDIH Kementerian PUPR (dengan timeout singkat untuk antisipasi geo-blocking)
+  pupr_base = "https://jdih.pu.go.id"
+  pupr_count = 0
+  try:
+    res = requests.get(pupr_base, headers=HEADERS, timeout=15, verify=False)
+    res.raise_for_status()
+    soup = BeautifulSoup(res.text, "html.parser")
+
+    for a_tag in soup.find_all("a", href=True):
+      href = a_tag["href"].strip()
+      parts = [t.strip() for t in a_tag.stripped_strings if t.strip()]
+      title = " - ".join(parts)
+
+      if not REGULATION_PATTERN.search(title):
+        continue
+
+      full_url = f"{pupr_base}{href}" if href.startswith("/") else href
+      if not full_url.startswith("http") or full_url in seen_urls:
+        continue
+
+      seen_urls.add(full_url)
+      topic, is_relevant = classify_regulation(title, "JDIH PUPR")
+      results.append({
+          "id": generate_id(full_url),
+          "detected_at": get_today_date(),
+          "source": "JDIH PUPR",
+          "topic_tag": topic,
+          "is_relevant": is_relevant,
+          "title": title,
+          "url": full_url,
+          "compliance_status": "Pending Review",
+      })
+      pupr_count += 1
+      if pupr_count >= 5:
+        break
+    print(f"[JDIH PUPR] Berhasil menarik {pupr_count} item valid.")
+  except Exception as e:
+    print(f"[JDIH PUPR] Gagal mengambil data (kemungkinan geo-block/timeout): {e}")
+
+  return results
+
+
 def fetch_middle_east_hse():
-  """Mengambil pembaruan regulasi/keselamatan dari otoritas kawasan Teluk (UAE/GCC)."""
   sources = [
       (
           "https://www.adphc.gov.ae/en/Media-Center/News",
@@ -349,7 +442,6 @@ def fetch_middle_east_hse():
         if len(title) < 25:
           continue
 
-        # Saring berita/rilis yang berkaitan dengan keselamatan, kesehatan kerja, atau lingkungan
         if not any(
             kw in title.lower()
             for kw in [
@@ -655,6 +747,7 @@ def main():
   logged_ids = {item["id"] for item in logged_items}
 
   fetched_items = []
+  fetched_items.extend(fetch_construction_safety())
   fetched_items.extend(fetch_middle_east_hse())
   fetched_items.extend(fetch_osha_news())
   fetched_items.extend(fetch_msha_mining())
