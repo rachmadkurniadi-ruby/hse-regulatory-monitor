@@ -1,6 +1,6 @@
-# Daftar Identifikasi Peraturan K3, Pertambangan, Lingkungan & Middle East (HSE Legal Register)
+# Daftar Identifikasi Peraturan K3, Konstruksi, Pertambangan, Lingkungan & Middle East (HSE Legal Register)
 
-*Terakhir diperbarui otomatis: **2026-12-16 (UTC)** | Total catatan: **25** dokumen*
+*Terakhir diperbarui otomatis: **2026-12-16 (UTC)** | Total catatan: **30** dokumen*
 
 | No | Tanggal | Sumber | Sektor / Kawasan | Judul Regulasi / Rilis | Status Audit |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -29,3 +29,8 @@
 | 23 | 2026-12-16 | JDIH ESDM | Pertambangan & Minerba | [Peraturan Menteri Energi dan Sumber Daya Mineral Nomor 14 Tahun 2024 tentang Penyelenggaraan Izin Pengusahaan Air Tanah dan Persetujuan Penggunaan Air Tanah](https://jdih.esdm.go.id/dokumen/view?id=2497) | Pending Review |
 | 24 | 2026-12-16 | JDIH ESDM | Migas, Energi & Kelistrikan | [Undang-Undang No. 5 Tahun 1999 tentang Larangan Praktek Monopoli Dan Persaingan Usaha Tidak Sehat](https://jdih.esdm.go.id/dokumen/view?id=37) | Pending Review |
 | 25 | 2026-12-16 | JDIH ESDM | Pertambangan & Minerba | [Peraturan Menteri Energi dan Sumber Daya Mineral Nomor 17 Tahun 2025 tentang Tata Cara Penyusunan, Penyampaian, dan Persetujuan Rencana Kerja dan Anggaran Biaya Serta Tata Cara Pelaporan Pelaksanaan Kegiatan Usaha Pertambangan Mineral dan Batubara](https://jdih.esdm.go.id/dokumen/view?id=2615) | Pending Review |
+| 26 | 2026-12-16 | US MSHA | Pertambangan & Minerba | [US Department of Labor unveils updated proposed rule designed to protect miners’ health from silica dust exposures](https://www.msha.gov/news-media/news-releases/2026/11/10/us-department-labor-unveils-updated-proposed-rule-designed-protect-miners-health-silica-dust) | Pending Review |
+| 27 | 2026-12-16 | US MSHA | Pertambangan & Minerba | [US Department of Labor continues to implement President Trump’s deregulatory agenda, announces 5 final rules related to mine safety, health](https://www.msha.gov/news-media/news-releases/2026/11/10/us-department-labor-continues-implement-president-trumps) | Pending Review |
+| 28 | 2026-12-16 | US MSHA | Pertambangan & Minerba | [US Department of Labor finds none of nation’s 12,000 mining operations met criteria for pattern of violations in fiscal year 2026](https://www.msha.gov/news-media/news-releases/2026/10/27/us-department-labor-finds-none-nations-12000-mining-operations-met-criteria-pattern-violations) | Pending Review |
+| 29 | 2026-12-16 | US MSHA | Pertambangan & Minerba | [US Department of Labor awards $250,000 in Brookwood-Sago Grants to promote mine safety, health education](https://www.msha.gov/news-media/news-releases/2026/10/26/us-department-labor-awards-250000-brookwood-sago-grants-promote-mine-safety-health-education) | Pending Review |
+| 30 | 2026-12-16 | US MSHA | Pertambangan & Minerba | [US Department of Labor awards more than $10.5M in grants to support mine safety, health training across the nation](https://www.msha.gov/news-media/news-releases/2026/10/19/us-department-labor-awards-more-105m-grants-support-mine-safety-health-training-across-nation) | Pending Review |
