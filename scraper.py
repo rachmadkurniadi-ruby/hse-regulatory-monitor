@@ -589,7 +589,8 @@ def fetch_construction_safety():
         continue
 
       seen_urls.add(href)
-      results.append(build_scraped_item("HSE UK Construction", title, href))
+      full_url = urljoin(uk_url, href)
+      results.append(build_scraped_item("HSE UK Construction", title, full_url))
       if len(results) >= 5:
         break
     print(f"[HSE UK Construction] Berhasil menarik {len(results)} item.")
@@ -611,7 +612,7 @@ def fetch_construction_safety():
       if not REGULATION_PATTERN.search(title):
         continue
 
-      full_url = f"{pupr_base}{href}" if href.startswith("/") else href
+      ffull_url = urljoin(pupr_base, href)
       if not full_url.startswith("http") or full_url in seen_urls:
         continue
 
@@ -670,7 +671,7 @@ def fetch_middle_east_hse():
         ):
           continue
 
-        full_url = f"{base_url}{href}" if href.startswith("/") else href
+        full_url = urljoin(base_url, href)
         if not full_url.startswith("http") or full_url in seen_urls:
           continue
 
@@ -703,9 +704,7 @@ def fetch_osha_news():
       if link_tag:
         title = re.sub(r"\s+", " ", link_tag.get_text(" ", strip=True))
         href = link_tag.get("href", "")
-        full_url = (
-            f"https://www.osha.gov{href}" if href.startswith("/") else href
-        )
+        full_url = urljoin("https://www.osha.gov", href)
         results.append(build_scraped_item("OSHA US", title, full_url))
     print(f"[OSHA] Berhasil menarik {len(results)} item.")
   except Exception as e:
@@ -730,7 +729,7 @@ def fetch_msha_mining():
       if len(title) < 20 or not href:
         continue
 
-      full_url = f"https://www.msha.gov{href}" if href.startswith("/") else href
+      full_url = urljoin("https://www.msha.gov", href)
       if full_url in seen_urls or "news-releases" == href.strip("/"):
         continue
 
@@ -764,7 +763,7 @@ def fetch_jdih_kemnaker():
       if not REGULATION_PATTERN.search(title):
         continue
 
-      full_url = f"{base_url}{href}" if href.startswith("/") else href
+      full_url = urljoin(base_url, href)
       if full_url in seen_urls:
         continue
 
@@ -795,7 +794,7 @@ def fetch_jdih_esdm():
       if not REGULATION_PATTERN.search(title):
         continue
 
-      full_url = f"{base_url}{href}" if href.startswith("/") else href
+      full_url = urljoin(base_url, href)
       if not full_url.startswith("http") or full_url in seen_urls:
         continue
 
@@ -824,7 +823,7 @@ def fetch_epa_environment():
       if not href or len(title) < 20:
         continue
 
-      full_url = f"https://www.epa.gov{href}" if href.startswith("/") else href
+      full_url = urljoin("[https://www.epa.gov](https://www.epa.gov)", href)
       if full_url in seen_urls:
         continue
 
@@ -858,7 +857,7 @@ def fetch_csb_energy_safety():
       ):
         continue
 
-      full_url = f"https://www.csb.gov{href}" if href.startswith("/") else href
+      full_url = urljoin("[https://www.csb.gov](https://www.csb.gov)", href)
       if full_url in seen_urls or full_url.rstrip("/") == url.rstrip("/"):
         continue
 
