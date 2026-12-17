@@ -638,5 +638,20 @@
     "last_evaluated": "2026-01-01",
     "next_review_date": "2026-07-01",
     "obligation_summary": "-"
+  },
+  {
+    "id": "96b7f68c973da1f4",
+    "detected_at": "2026-12-17",
+    "source": "JDIH Kemnaker",
+    "topic_tag": "Ketenagakerjaan & Hubungan Industrial",
+    "title": "16 Desember 2026 - Peraturan Menteri Ketenagakerjaan Nomor 19 Tahun 2026 - Organisasi dan Tata Kerja Unit Pelaksana Teknis di Kementerian Ketenagakerjaan",
+    "url": "https://jdih.kemnaker.go.id/peraturan/detail/3139/peraturan-menteri-ketenagakerjaan-nomor-19-tahun-2026",
+    "compliance_status": "Relevan (Aktif / Berlaku)",
+    "obligation_summary": "-",
+    "applicable_clause": "Seluruh Klausul Terkait (Perlu Tinjauan Pasal)",
+    "internal_reference": "Register K3L / SOP Terkait",
+    "pic_department": "HRGA & HSE",
+    "last_evaluated": "2026-12-17",
+    "next_review_date": "2027-06-15"
   }
 ]

@@ -1,6 +1,6 @@
 # Daftar Identifikasi & Evaluasi Kepatuhan Peraturan K3L (ISO 45001 & ISO 14001 Legal Register)
 
-*Terakhir diperbarui otomatis: **2026-12-16 (UTC)** | Total regulasi aktif & relevan: **41** dokumen (mencakup Regulasi Baseline Nasional & Pembaruan Terkini)*
+*Terakhir diperbarui otomatis: **2026-12-17 (UTC)** | Total regulasi aktif & relevan: **42** dokumen (mencakup Regulasi Baseline Nasional & Pembaruan Terkini)*
 
 | No | Sektor / Kawasan | Judul Regulasi / Rilis | Ringkasan Kewajiban / Temuan | Pasal / Klausul Berlaku | Referensi Internal (SOP/Izin) | PIC | Status Kepatuhan | Tinjauan Berikutnya |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -45,3 +45,4 @@
 | 39 | Pertambangan & Minerba | [US Department of Labor finds none of nation’s 12,000 mining operations met criteria for pattern of violations in fiscal year 2026](https://www.msha.gov/news-media/news-releases/2026/10/27/us-department-labor-finds-none-nations-12000-mining-operations-met-criteria-pattern-violations) *(US MSHA)* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | KTT, Safety Mining & Plant | Relevan (Aktif / Berlaku) | 2027-06-14 |
 | 40 | Pertambangan & Minerba | [US Department of Labor awards $250,000 in Brookwood-Sago Grants to promote mine safety, health education](https://www.msha.gov/news-media/news-releases/2026/10/26/us-department-labor-awards-250000-brookwood-sago-grants-promote-mine-safety-health-education) *(US MSHA)* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | KTT, Safety Mining & Plant | Relevan (Aktif / Berlaku) | 2027-06-14 |
 | 41 | Pertambangan & Minerba | [US Department of Labor awards more than $10.5M in grants to support mine safety, health training across the nation](https://www.msha.gov/news-media/news-releases/2026/10/19/us-department-labor-awards-more-105m-grants-support-mine-safety-health-training-across-nation) *(US MSHA)* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | KTT, Safety Mining & Plant | Relevan (Aktif / Berlaku) | 2027-06-14 |
+| 42 | Ketenagakerjaan & Hubungan Industrial | [16 Desember 2026 - Peraturan Menteri Ketenagakerjaan Nomor 19 Tahun 2026 - Organisasi dan Tata Kerja Unit Pelaksana Teknis di Kementerian Ketenagakerjaan](https://jdih.kemnaker.go.id/peraturan/detail/3139/peraturan-menteri-ketenagakerjaan-nomor-19-tahun-2026) *(JDIH Kemnaker)* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | HRGA & HSE | Relevan (Aktif / Berlaku) | 2027-06-15 |
