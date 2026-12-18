@@ -1,6 +1,6 @@
 # Daftar Identifikasi & Evaluasi Kepatuhan Peraturan K3L (ISO 45001 & ISO 14001 Legal Register)
 
-*Terakhir diperbarui otomatis: **2026-12-17 (UTC)** | Total regulasi aktif & relevan: **24** dokumen (mencakup Regulasi Baseline Nasional & Pembaruan Terkini)*
+*Terakhir diperbarui otomatis: **2026-12-18 (UTC)** | Total regulasi aktif & relevan: **26** dokumen (mencakup Regulasi Baseline Nasional & Pembaruan Terkini)*
 
 | No | Sektor / Kawasan | Judul Regulasi / Rilis | Ringkasan Kewajiban / Temuan | Pasal / Klausul Berlaku | Referensi Internal (SOP/Izin) | PIC | Status Kepatuhan | Tinjauan Berikutnya |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -28,3 +28,5 @@
 | 22 | Manufaktur, Kimia & Industri Umum | [Drivers of Critical Chemical Safety Change](https://www.csb.gov/news/cdl-being-updated-/) *(US CSB)* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | HSE & Maintenance | Relevan (Aktif / Berlaku) | 2027-06-15 |
 | 23 | Migas, Energi & Kelistrikan | [Released Advocacy Products](https://www.csb.gov/news/released-advocacy-products/) *(US CSB)* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | HSE & Process Engineering | Relevan (Aktif / Berlaku) | 2027-06-15 |
 | 24 | Migas, Energi & Kelistrikan | [CSB Process Safety Training Application](https://www.csb.gov/news/csb-process-safety-training-application-/) *(US CSB)* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | HSE & Process Engineering | Relevan (Aktif / Berlaku) | 2027-06-15 |
+| 25 | Ketenagakerjaan & Hubungan Industrial | [14 Desember 2026 - Keputusan Menteri Ketenagakerjaan Nomor 344 Tahun 2026 - Penetapan Standar Kompetensi Kerja Nasional Indonesia Kategori Aktivitas Keuangan dan Asuransi Golongan Pokok Asuransi, Penjaminan, Reasuransi, dan Dana Pensiun, Kecuali Jaminan Sosial Wajib Bidang Penjaminan](https://jdih.kemnaker.go.id/peraturan/detail/3141/keputusan-menteri-ketenagakerjaan-nomor-344-tahun-2026) *(JDIH Kemnaker)* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | HRGA & HSE | Relevan (Aktif / Berlaku) | 2027-06-16 |
+| 26 | Ketenagakerjaan & Hubungan Industrial | [14 Desember 2026 - Keputusan Menteri Ketenagakerjaan Nomor 343 Tahun 2026 - Penetapan Standar Kompetensi Kerja Nasional Indonesia Kategori Aktivitas Keuangan dan Asuransi Golongan Pokok Aktivitas Jasa Keuangan, Kecuali Asuransi dan Dana Pensiun Bidang Bank Perekonomian Rakyat](https://jdih.kemnaker.go.id/peraturan/detail/3140/keputusan-menteri-ketenagakerjaan-nomor-343-tahun-2026) *(JDIH Kemnaker)* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | HRGA & HSE | Relevan (Aktif / Berlaku) | 2027-06-16 |

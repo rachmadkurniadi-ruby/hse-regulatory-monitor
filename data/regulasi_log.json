@@ -517,5 +517,35 @@
     "pic_department": "HSE & Process Engineering",
     "last_evaluated": "2026-12-17",
     "next_review_date": "2027-06-15"
+  },
+  {
+    "id": "e77cc5f6a05682ca",
+    "detected_at": "2026-12-18",
+    "source": "JDIH Kemnaker",
+    "topic_tag": "Ketenagakerjaan & Hubungan Industrial",
+    "title": "14 Desember 2026 - Keputusan Menteri Ketenagakerjaan Nomor 344 Tahun 2026 - Penetapan Standar Kompetensi Kerja Nasional Indonesia Kategori Aktivitas Keuangan dan Asuransi Golongan Pokok Asuransi, Penjaminan, Reasuransi, dan Dana Pensiun, Kecuali Jaminan Sosial Wajib Bidang Penjaminan",
+    "url": "https://jdih.kemnaker.go.id/peraturan/detail/3141/keputusan-menteri-ketenagakerjaan-nomor-344-tahun-2026",
+    "compliance_status": "Relevan (Aktif / Berlaku)",
+    "obligation_summary": "-",
+    "applicable_clause": "Seluruh Klausul Terkait (Perlu Tinjauan Pasal)",
+    "internal_reference": "Register K3L / SOP Terkait",
+    "pic_department": "HRGA & HSE",
+    "last_evaluated": "2026-12-18",
+    "next_review_date": "2027-06-16"
+  },
+  {
+    "id": "f79190502d795e6e",
+    "detected_at": "2026-12-18",
+    "source": "JDIH Kemnaker",
+    "topic_tag": "Ketenagakerjaan & Hubungan Industrial",
+    "title": "14 Desember 2026 - Keputusan Menteri Ketenagakerjaan Nomor 343 Tahun 2026 - Penetapan Standar Kompetensi Kerja Nasional Indonesia Kategori Aktivitas Keuangan dan Asuransi Golongan Pokok Aktivitas Jasa Keuangan, Kecuali Asuransi dan Dana Pensiun Bidang Bank Perekonomian Rakyat",
+    "url": "https://jdih.kemnaker.go.id/peraturan/detail/3140/keputusan-menteri-ketenagakerjaan-nomor-343-tahun-2026",
+    "compliance_status": "Relevan (Aktif / Berlaku)",
+    "obligation_summary": "-",
+    "applicable_clause": "Seluruh Klausul Terkait (Perlu Tinjauan Pasal)",
+    "internal_reference": "Register K3L / SOP Terkait",
+    "pic_department": "HRGA & HSE",
+    "last_evaluated": "2026-12-18",
+    "next_review_date": "2027-06-16"
   }
 ]
