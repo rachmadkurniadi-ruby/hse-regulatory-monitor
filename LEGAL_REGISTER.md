@@ -1,6 +1,6 @@
 # Daftar Identifikasi & Evaluasi Kepatuhan Peraturan K3L (ISO 45001 & ISO 14001 Legal Register)
 
-*Terakhir diperbarui otomatis: **2026-12-19 (UTC)** | Total regulasi aktif & relevan: **32** dokumen (mencakup Regulasi Baseline Nasional & Pembaruan Terkini)*
+*Terakhir diperbarui otomatis: **2026-12-20 (UTC)** | Total regulasi aktif & relevan: **32** dokumen (mencakup Regulasi Baseline Nasional & Pembaruan Terkini)*
 
 | No | Sektor / Kawasan | Judul Regulasi / Rilis | Ringkasan Kewajiban / Temuan | Pasal / Klausul Berlaku | Referensi Internal (SOP/Izin) | PIC | Status Kepatuhan | Tinjauan Berikutnya |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
