@@ -637,5 +637,20 @@
     "pic_department": "KTT, Safety Mining & Plant",
     "last_evaluated": "2026-12-19",
     "next_review_date": "2027-06-17"
+  },
+  {
+    "id": "4b5f08d3d99cb918",
+    "detected_at": "2026-12-22",
+    "source": "Middle East HSE (ADPHC/Dubai)",
+    "topic_tag": "K3 & Keselamatan Kerja Umum",
+    "title": "Global Roadmap for the Future of Food Safety",
+    "url": "https://www.dm.gov.ae/%d8%ae%d8%a7%d8%b1%d8%b7%d8%a9-%d8%a7%d9%84%d8%b7%d8%b1%d9%8a%d9%82-%d8%a7%d9%84%d8%b9%d8%a7%d9%84%d9%85%d9%8a%d8%a9-%d9%84%d9%85%d8%b3%d8%aa%d9%82%d8%a8%d9%84-%d8%b3%d9%84%d8%a7%d9%85%d8%a9-%d8%a7/",
+    "compliance_status": "Relevan (Aktif / Berlaku)",
+    "obligation_summary": "-",
+    "applicable_clause": "Seluruh Klausul Terkait (Perlu Tinjauan Pasal)",
+    "internal_reference": "Register K3L / SOP Terkait",
+    "pic_department": "HSE Department",
+    "last_evaluated": "2026-12-22",
+    "next_review_date": "2027-06-20"
   }
 ]
