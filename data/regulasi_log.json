@@ -652,5 +652,50 @@
     "pic_department": "HSE Department",
     "last_evaluated": "2026-12-22",
     "next_review_date": "2027-06-20"
+  },
+  {
+    "id": "45968eeb74ade2ac",
+    "detected_at": "2026-12-23",
+    "source": "Middle East HSE (ADPHC/Dubai)",
+    "topic_tag": "Middle East & GCC HSE",
+    "title": "Annual Quality and Standards Forum hosted",
+    "url": "https://www.dm.gov.ae/annual-quality-and-standards-forum-hosted/",
+    "compliance_status": "Relevan (Aktif / Berlaku)",
+    "obligation_summary": "-",
+    "applicable_clause": "Seluruh Klausul Terkait (Perlu Tinjauan Pasal)",
+    "internal_reference": "Register K3L / SOP Terkait",
+    "pic_department": "HSE & Project Operations",
+    "last_evaluated": "2026-12-23",
+    "next_review_date": "2027-06-21"
+  },
+  {
+    "id": "6b50ccf6b53f5501",
+    "detected_at": "2026-12-23",
+    "source": "OSHA US",
+    "topic_tag": "Konstruksi & Infrastruktur",
+    "title": "US Labor Department cites Illinois plumbing contractor for willfully, repeatedly exposing workers to trenching hazards",
+    "url": "https://www.osha.gov/news/newsreleases/chicago/20261222",
+    "compliance_status": "Relevan (Aktif / Berlaku)",
+    "obligation_summary": "-",
+    "applicable_clause": "Seluruh Klausul Terkait (Perlu Tinjauan Pasal)",
+    "internal_reference": "Register K3L / SOP Terkait",
+    "pic_department": "HSE & Project Engineering",
+    "last_evaluated": "2026-12-23",
+    "next_review_date": "2027-06-21"
+  },
+  {
+    "id": "b5ff0ff28d37f4ea",
+    "detected_at": "2026-12-23",
+    "source": "JDIH Kemnaker",
+    "topic_tag": "K3 & Keselamatan Kerja Umum",
+    "title": "22 Desember 2026 - Keputusan Menteri Ketenagakerjaan Nomor 351 Tahun 2026 - Petunjuk pelaksanaan Bulan Keselamatan dan Kesehatan Kerja Nasional Tahun 2027",
+    "url": "https://jdih.kemnaker.go.id/peraturan/detail/3144/keputusan-menteri-ketenagakerjaan-nomor-351-tahun-2026",
+    "compliance_status": "Relevan (Aktif / Berlaku)",
+    "obligation_summary": "-",
+    "applicable_clause": "Seluruh Klausul Terkait (Perlu Tinjauan Pasal)",
+    "internal_reference": "Register K3L / SOP Terkait",
+    "pic_department": "HSE Department",
+    "last_evaluated": "2026-12-23",
+    "next_review_date": "2027-06-21"
   }
 ]
