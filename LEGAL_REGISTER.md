@@ -1,6 +1,6 @@
 # Daftar Identifikasi & Evaluasi Kepatuhan Peraturan K3L (ISO 45001 & ISO 14001 Legal Register)
 
-*Terakhir diperbarui otomatis: **2026-12-23 (UTC)** | Total regulasi aktif & relevan: **36** dokumen (mencakup Regulasi Baseline Nasional & Pembaruan Terkini)*
+*Terakhir diperbarui otomatis: **2026-12-24 (UTC)** | Total regulasi aktif & relevan: **37** dokumen (mencakup Regulasi Baseline Nasional & Pembaruan Terkini)*
 
 | No | Sektor / Kawasan | Judul Regulasi / Rilis | Ringkasan Kewajiban / Temuan | Pasal / Klausul Berlaku | Referensi Internal (SOP/Izin) | PIC | Status Kepatuhan | Tinjauan Berikutnya |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -40,3 +40,4 @@
 | 34 | Middle East & GCC HSE | [Annual Quality and Standards Forum hosted](https://www.dm.gov.ae/annual-quality-and-standards-forum-hosted/) *(Middle East HSE (ADPHC/Dubai))* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | HSE & Project Operations | Relevan (Aktif / Berlaku) | 2027-06-21 |
 | 35 | Konstruksi & Infrastruktur | [US Labor Department cites Illinois plumbing contractor for willfully, repeatedly exposing workers to trenching hazards](https://www.osha.gov/news/newsreleases/chicago/20261222) *(OSHA US)* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | HSE & Project Engineering | Relevan (Aktif / Berlaku) | 2027-06-21 |
 | 36 | K3 & Keselamatan Kerja Umum | [22 Desember 2026 - Keputusan Menteri Ketenagakerjaan Nomor 351 Tahun 2026 - Petunjuk pelaksanaan Bulan Keselamatan dan Kesehatan Kerja Nasional Tahun 2027](https://jdih.kemnaker.go.id/peraturan/detail/3144/keputusan-menteri-ketenagakerjaan-nomor-351-tahun-2026) *(JDIH Kemnaker)* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | HSE Department | Relevan (Aktif / Berlaku) | 2027-06-21 |
+| 37 | Pertambangan & Minerba | [Peraturan Menteri Energi dan Sumber Daya Mineral Nomor 14 Tahun 2026 tentang Penyediaan Listrik Perdesaan dan Bantuan Pasang Baru Listrik](https://jdih.esdm.go.id/dokumen/view?id=2851) *(JDIH ESDM)* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | KTT, Safety Mining & Plant | Relevan (Aktif / Berlaku) | 2027-06-22 |

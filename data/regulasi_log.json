@@ -697,5 +697,20 @@
     "pic_department": "HSE Department",
     "last_evaluated": "2026-12-23",
     "next_review_date": "2027-06-21"
+  },
+  {
+    "id": "ddca8c50ba575982",
+    "detected_at": "2026-12-24",
+    "source": "JDIH ESDM",
+    "topic_tag": "Pertambangan & Minerba",
+    "title": "Peraturan Menteri Energi dan Sumber Daya Mineral Nomor 14 Tahun 2026 tentang Penyediaan Listrik Perdesaan dan Bantuan Pasang Baru Listrik",
+    "url": "https://jdih.esdm.go.id/dokumen/view?id=2851",
+    "compliance_status": "Relevan (Aktif / Berlaku)",
+    "obligation_summary": "-",
+    "applicable_clause": "Seluruh Klausul Terkait (Perlu Tinjauan Pasal)",
+    "internal_reference": "Register K3L / SOP Terkait",
+    "pic_department": "KTT, Safety Mining & Plant",
+    "last_evaluated": "2026-12-24",
+    "next_review_date": "2027-06-22"
   }
 ]
