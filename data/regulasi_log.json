@@ -712,5 +712,20 @@
     "pic_department": "KTT, Safety Mining & Plant",
     "last_evaluated": "2026-12-24",
     "next_review_date": "2027-06-22"
+  },
+  {
+    "id": "09467b70519714a9",
+    "detected_at": "2026-12-25",
+    "source": "Middle East HSE (ADPHC/Dubai)",
+    "topic_tag": "Middle East & GCC HSE",
+    "title": "Private-sector waste management expansion",
+    "url": "https://www.dm.gov.ae/%d8%a7%d9%84%d8%aa%d9%88%d8%b3%d8%b9-%d9%81%d9%8a-%d8%aa%d8%b9%d9%87%d9%8a%d8%af-%d8%ae%d8%af%d9%85%d8%a7%d8%aa-%d8%a5%d8%af%d8%a7%d8%b1%d8%a9-%d8%a7%d9%84%d9%86%d9%81%d8%a7%d9%8a%d8%a7%d8%aa-%d9%84/",
+    "compliance_status": "Relevan (Aktif / Berlaku)",
+    "obligation_summary": "-",
+    "applicable_clause": "Seluruh Klausul Terkait (Perlu Tinjauan Pasal)",
+    "internal_reference": "Register K3L / SOP Terkait",
+    "pic_department": "HSE & Project Operations",
+    "last_evaluated": "2026-12-25",
+    "next_review_date": "2027-06-23"
   }
 ]

@@ -1,6 +1,6 @@
 # Daftar Identifikasi & Evaluasi Kepatuhan Peraturan K3L (ISO 45001 & ISO 14001 Legal Register)
 
-*Terakhir diperbarui otomatis: **2026-12-24 (UTC)** | Total regulasi aktif & relevan: **37** dokumen (mencakup Regulasi Baseline Nasional & Pembaruan Terkini)*
+*Terakhir diperbarui otomatis: **2026-12-25 (UTC)** | Total regulasi aktif & relevan: **38** dokumen (mencakup Regulasi Baseline Nasional & Pembaruan Terkini)*
 
 | No | Sektor / Kawasan | Judul Regulasi / Rilis | Ringkasan Kewajiban / Temuan | Pasal / Klausul Berlaku | Referensi Internal (SOP/Izin) | PIC | Status Kepatuhan | Tinjauan Berikutnya |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -41,3 +41,4 @@
 | 35 | Konstruksi & Infrastruktur | [US Labor Department cites Illinois plumbing contractor for willfully, repeatedly exposing workers to trenching hazards](https://www.osha.gov/news/newsreleases/chicago/20261222) *(OSHA US)* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | HSE & Project Engineering | Relevan (Aktif / Berlaku) | 2027-06-21 |
 | 36 | K3 & Keselamatan Kerja Umum | [22 Desember 2026 - Keputusan Menteri Ketenagakerjaan Nomor 351 Tahun 2026 - Petunjuk pelaksanaan Bulan Keselamatan dan Kesehatan Kerja Nasional Tahun 2027](https://jdih.kemnaker.go.id/peraturan/detail/3144/keputusan-menteri-ketenagakerjaan-nomor-351-tahun-2026) *(JDIH Kemnaker)* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | HSE Department | Relevan (Aktif / Berlaku) | 2027-06-21 |
 | 37 | Pertambangan & Minerba | [Peraturan Menteri Energi dan Sumber Daya Mineral Nomor 14 Tahun 2026 tentang Penyediaan Listrik Perdesaan dan Bantuan Pasang Baru Listrik](https://jdih.esdm.go.id/dokumen/view?id=2851) *(JDIH ESDM)* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | KTT, Safety Mining & Plant | Relevan (Aktif / Berlaku) | 2027-06-22 |
+| 38 | Middle East & GCC HSE | [Private-sector waste management expansion](https://www.dm.gov.ae/%d8%a7%d9%84%d8%aa%d9%88%d8%b3%d8%b9-%d9%81%d9%8a-%d8%aa%d8%b9%d9%87%d9%8a%d8%af-%d8%ae%d8%af%d9%85%d8%a7%d8%aa-%d8%a5%d8%af%d8%a7%d8%b1%d8%a9-%d8%a7%d9%84%d9%86%d9%81%d8%a7%d9%8a%d8%a7%d8%aa-%d9%84/) *(Middle East HSE (ADPHC/Dubai))* | - | Seluruh Klausul Terkait (Perlu Tinjauan Pasal) | Register K3L / SOP Terkait | HSE & Project Operations | Relevan (Aktif / Berlaku) | 2027-06-23 |
